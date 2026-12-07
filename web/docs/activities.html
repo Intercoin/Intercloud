@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Activities - Stateful entities with rules governing state transitions">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Activities - Intercloud">
+  <meta property="og:description" content="Understanding Intercloud activities and InterActions">
+  <meta property="og:type" content="article">
+  <title>Activities | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a24; --bg-hover: #22222e;
+      --text-primary: #e8e8ed; --text-secondary: #9898a8; --text-muted: #68687a; --border: #2a2a3a;
+      --accent: #6366f1; --accent-hover: #818cf8; --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e; --green-bg: rgba(34, 197, 94, 0.1);
+      --yellow: #eab308; --yellow-bg: rgba(234, 179, 8, 0.1);
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899; --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    h3 { font-size: 17px; margin: 24px 0 12px; }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    ul, ol { margin: 0 0 16px 24px; color: var(--text-secondary); }
+    li { margin-bottom: 8px; }
+    pre { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 16px 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+    .card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 24px 0; }
+    .card-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-weight: 600; color: var(--text-primary); }
+    td { color: var(--text-secondary); }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link">Quickstart</a>
+      <a href="activities.html" class="nav-link active">Activities</a>
+      <a href="waves.html" class="nav-link">Waves</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>Activities</h1>
+    <p>An Activity is Intercloud's core primitive: a stateful entity observed by a watcher swarm, with rules governing valid state transitions.</p>
+
+    <h2 id="what">What is an Activity?</h2>
+    <p>Think of an Activity as a lightweight state machine:</p>
+    <ul>
+      <li><strong>State</strong> — JSON blob representing current data</li>
+      <li><strong>Rules</strong> — SafeScript constraints on valid transitions</li>
+      <li><strong>Swarm</strong> — ~35 watchers who observe and attest</li>
+      <li><strong>History</strong> — Append-only log of InterActions</li>
+    </ul>
+
+    <p>Unlike smart contracts, Activities don't execute code on-chain. The rules define what transitions are <em>valid</em>, but clients propose and watchers attest.</p>
+
+    <h2 id="interactions">InterActions</h2>
+    <p>An InterAction is a state transition request:</p>
+<pre>{
+  "activity_id": "0x1234...",
+  "action": "transfer",
+  "params": {
+    "from": "alice",
+    "to": "bob",
+    "amount": 100
+  },
+  "nonce": 42,
+  "signature": "0xabc..."
+}</pre>
+
+    <p>When submitted, the InterAction flows through the swarm:</p>
+    <ol>
+      <li>Client submits to swarm leader</li>
+      <li>Leader validates against rules</li>
+      <li>Leader proposes to swarm</li>
+      <li>Watchers attest (chilling-effect: silence = agreement)</li>
+      <li>Client endorses the new state hash</li>
+      <li>Finality achieved</li>
+    </ol>
+
+    <h2 id="rules">Rules</h2>
+    <p>Rules are written in SafeScript with the <code>WHEN... REQUIRE... EFFECT...</code> syntax:</p>
+<pre>WHEN action == "transfer"
+REQUIRE state.balances[params.from] >= params.amount
+REQUIRE params.amount > 0
+EFFECT state.balances[params.from] -= params.amount
+EFFECT state.balances[params.to] += params.amount</pre>
+
+    <p>See <a href="console.html#rules-tab" style="color: var(--accent);">Rules Tab</a> for the full syntax and testing tools.</p>
+
+    <h2 id="lifecycle">Lifecycle</h2>
+    <table>
+      <tr><th>Stage</th><th>Description</th></tr>
+      <tr><td><strong>Created</strong></td><td>Activity registered, initial state set, staked for security</td></tr>
+      <tr><td><strong>Active</strong></td><td>Swarm assigned, accepting InterActions</td></tr>
+      <tr><td><strong>Paused</strong></td><td>Owner can pause to prevent new InterActions</td></tr>
+      <tr><td><strong>Migrating</strong></td><td>Swarm rotation in progress during epoch boundary</td></tr>
+      <tr><td><strong>Closed</strong></td><td>Permanently sealed, stake returned</td></tr>
+    </table>
+
+    <h2 id="security">Security Model</h2>
+    <p>Activity security scales with stake:</p>
+    <ul>
+      <li>More stake → larger swarm (√n scaling)</li>
+      <li>Larger swarm → more attestors required for consensus</li>
+      <li>Higher cost to bribe or compromise</li>
+    </ul>
+    <p>See <a href="design-decisions.html#consensus-swarms" style="color: var(--accent);">Swarm Design</a> for the cryptographic details.</p>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>Watchers see only hashes, never plaintext state. The Activity creator retains full state locally; watchers attest that transitions are valid without learning what the data contains.</p>
+    <p>See <a href="design-decisions.html#privacy" style="color: var(--accent);">Privacy Model</a> for details.</p>
+  </main>
+</body>
+</html>

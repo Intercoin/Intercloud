@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Waves - How consensus propagates through the network">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Waves - Intercloud">
+  <meta property="og:description" content="Understanding wave propagation in Intercloud consensus">
+  <meta property="og:type" content="article">
+  <title>Waves | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a24; --bg-hover: #22222e;
+      --text-primary: #e8e8ed; --text-secondary: #9898a8; --text-muted: #68687a; --border: #2a2a3a;
+      --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e; --yellow: #eab308; --red: #ef4444;
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899; --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    ul { margin: 0 0 16px 24px; color: var(--text-secondary); }
+    li { margin-bottom: 8px; }
+    .diagram { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 32px; margin: 24px 0; text-align: center; }
+    .wave-visual { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 24px 0; }
+    .wave-node { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .wave-arrow { color: var(--text-muted); }
+    .node-green { background: var(--green); color: white; }
+    .node-yellow { background: var(--yellow); color: black; }
+    .node-gray { background: var(--bg-tertiary); color: var(--text-muted); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-weight: 600; }
+    td { color: var(--text-secondary); }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link">Quickstart</a>
+      <a href="activities.html" class="nav-link">Activities</a>
+      <a href="waves.html" class="nav-link active">Waves</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>Waves</h1>
+    <p>Waves are how consensus propagates through Intercloud. Rather than global broadcast, information ripples outward from its origin, reaching only the nodes that need it.</p>
+
+    <h2 id="propagation">Wave Propagation</h2>
+    <p>When an InterAction achieves local finality, the result propagates as a wave:</p>
+
+    <div class="diagram">
+      <div class="wave-visual">
+        <div class="wave-node node-green">L</div>
+        <span class="wave-arrow">→</span>
+        <div class="wave-node node-green">W₁</div>
+        <span class="wave-arrow">→</span>
+        <div class="wave-node node-yellow">W₂</div>
+        <span class="wave-arrow">→</span>
+        <div class="wave-node node-gray">W₃</div>
+        <span class="wave-arrow">→</span>
+        <div class="wave-node node-gray">...</div>
+      </div>
+      <p style="margin-top: 16px; font-size: 13px; color: var(--text-muted);">L = Leader, W = Watchers. Green = confirmed, Yellow = propagating, Gray = not yet reached</p>
+    </div>
+
+    <ul>
+      <li><strong>Origin</strong> — The swarm leader initiates the wave after local consensus</li>
+      <li><strong>Hop-by-hop</strong> — Each watcher forwards to their known peers</li>
+      <li><strong>Decay</strong> — Wave energy decreases with distance; stops when no longer relevant</li>
+      <li><strong>Merge</strong> — Cross-activity waves merge at shared watchers</li>
+    </ul>
+
+    <h2 id="types">Wave Types</h2>
+    <table>
+      <tr><th>Type</th><th>Purpose</th><th>Propagation</th></tr>
+      <tr><td><strong>Attestation</strong></td><td>Confirm an InterAction</td><td>Within swarm only</td></tr>
+      <tr><td><strong>Conflict</strong></td><td>Report detected double-spend</td><td>Global escalation</td></tr>
+      <tr><td><strong>Epoch</strong></td><td>Announce epoch boundary</td><td>All watchers</td></tr>
+      <tr><td><strong>Subscription</strong></td><td>Notify dependent activities</td><td>Subscriber swarms</td></tr>
+    </table>
+
+    <h2 id="timing">Timing</h2>
+    <p>Wave timing determines finality latency:</p>
+    <ul>
+      <li><strong>Intra-swarm</strong> — Sub-second (direct connections)</li>
+      <li><strong>Cross-swarm</strong> — 1-3 seconds (overlay routing)</li>
+      <li><strong>Global</strong> — 5-10 seconds (conflict escalation)</li>
+    </ul>
+
+    <p>The <a href="design-decisions.html#finality-colors" style="color: var(--accent);">three-color finality model</a> (Green/Yellow/Red) reflects wave state: Green means the wave has settled locally, Yellow means still propagating, Red means conflict detected.</p>
+
+    <h2 id="efficiency">Efficiency</h2>
+    <p>Waves are more efficient than global broadcast:</p>
+    <ul>
+      <li>Most InterActions only need local propagation</li>
+      <li>No global serialization bottleneck</li>
+      <li>Network load scales with actual cross-activity dependencies</li>
+      <li>Conflict waves are rare (the chilling effect prevents most)</li>
+    </ul>
+
+    <p>See <a href="design-decisions.html#consensus-edge" style="color: var(--accent);">Edge-Resolved Consensus</a> for why this design works.</p>
+  </main>
+</body>
+</html>

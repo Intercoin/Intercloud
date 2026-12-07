@@ -1,0 +1,4454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Console - Manage your watchers, activities, and Intercoin X">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <title>⛅️ Intercloud Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Core palette */
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --border-hover: #3a3a4a;
+
+      /* Accent colors */
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.2);
+
+      /* Status colors */
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.1);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.1);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+
+      /* Sizing */
+      --sidebar-width: 220px;
+      --header-height: 56px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f0f0f5;
+        --bg-hover: #e8e8f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #555566;
+        --text-muted: #888899;
+        --border: #e0e0e8;
+        --border-hover: #d0d0d8;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --border-hover: #3a3a4a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       SIDEBAR
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .nav-item .icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .connect-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .connect-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .connect-btn.connected {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       MAIN CONTENT
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      height: var(--header-height);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      max-width: 1400px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       CARDS
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .icon {
+      font-size: 14px;
+    }
+
+    .help-link {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      opacity: 0.6;
+      transition: opacity 0.15s ease;
+    }
+
+    .help-link:hover {
+      opacity: 1;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .page-help {
+      margin-bottom: 16px;
+      text-align: right;
+    }
+
+    .page-help a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .page-help a:hover {
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       STATS
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .stat-value .symbol {
+      color: var(--accent);
+      font-size: 22px;
+    }
+
+    .stat-value .unit {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .stat-change.positive { color: var(--green); }
+    .stat-change.negative { color: var(--red); }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       STATUS BADGES
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-badge.green {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .status-badge.yellow {
+      background: var(--yellow-bg);
+      color: var(--yellow);
+    }
+
+    .status-badge.red {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       BALANCE DISPLAY
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .balance-display {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .balance-symbol {
+      font-size: 32px;
+      color: var(--accent);
+    }
+
+    .balance-integer {
+      font-size: 48px;
+      font-weight: 700;
+    }
+
+    .balance-decimal {
+      font-size: 24px;
+      color: var(--text-muted);
+    }
+
+    .balance-fiat {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       BUTTONS
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-hover);
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 18px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .action-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .action-btn .icon {
+      font-size: 24px;
+    }
+
+    .action-btn .label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       TABLES
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table td {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .table-amount {
+      font-weight: 600;
+    }
+
+    .table-amount.incoming { color: var(--green); }
+    .table-amount.outgoing { color: var(--red); }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       PROGRESS / GAUGE
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.green { background: var(--green); }
+    .progress-fill.yellow { background: var(--yellow); }
+    .progress-fill.red { background: var(--red); }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       TABS WITHIN CONTENT
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       EXPLORER GRAPH
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .graph-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .filter-select {
+      padding: 6px 10px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .search-input-small {
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 12px;
+      width: 150px;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .view-btn {
+      padding: 6px 10px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zoom-level {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .btn-icon {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-hover);
+    }
+
+    .graph-wrapper {
+      position: relative;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      height: 500px;
+      overflow: hidden;
+    }
+
+    .network-svg {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    .network-svg:active {
+      cursor: grabbing;
+    }
+
+    .network-svg .node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .network-svg .node:hover {
+      transform: scale(1.1);
+    }
+
+    .network-svg .node circle {
+      stroke-width: 2;
+      stroke: var(--bg-primary);
+    }
+
+    .network-svg .node.green circle { fill: var(--green); }
+    .network-svg .node.yellow circle { fill: var(--yellow); }
+    .network-svg .node.red circle { fill: var(--red); }
+
+    .network-svg .node.selected circle {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .network-svg .node text {
+      font-size: 10px;
+      fill: var(--text-primary);
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .network-svg .link {
+      stroke: var(--border);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .network-svg .link.active {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .network-svg .link-arrow {
+      fill: var(--border);
+    }
+
+    .network-svg .flow-particle {
+      fill: var(--accent);
+    }
+
+    .graph-legend {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 11px;
+      z-index: 10;
+    }
+
+    .legend-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    .legend-node {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .legend-node.green { background: var(--green); }
+    .legend-node.yellow { background: var(--yellow); }
+    .legend-node.red { background: var(--red); }
+
+    .legend-edge {
+      width: 20px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .legend-flow {
+      width: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .touch-hint {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .touch-hint { display: block; }
+      .graph-legend { display: none; }
+    }
+
+    /* Detail Panel */
+    .detail-panel {
+      position: absolute;
+      top: 0;
+      right: -360px;
+      width: 340px;
+      height: 100%;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      transition: right 0.3s ease;
+      z-index: 20;
+    }
+
+    .detail-panel.open {
+      right: 0;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-tertiary);
+    }
+
+    .detail-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .detail-icon {
+      font-size: 20px;
+    }
+
+    .detail-close {
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+    }
+
+    .detail-body {
+      padding: 16px;
+    }
+
+    .detail-section {
+      margin-bottom: 16px;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .detail-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .detail-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .detail-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .rail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rail-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .rail-arrow {
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .rail-source {
+      font-family: 'JetBrains Mono', monospace;
+      flex: 1;
+    }
+
+    .rail-limit {
+      color: var(--text-muted);
+    }
+
+    .rail-util {
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .rules-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rule-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .rule-chip:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    /* Edge Tooltip */
+    .edge-tooltip {
+      position: absolute;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 12px;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      min-width: 220px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .edge-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-header {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .tooltip-label {
+      color: var(--text-muted);
+    }
+
+    .tooltip-value {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary);
+    }
+
+    .tooltip-link {
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .tooltip-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-bar.small {
+      width: 60px;
+      height: 6px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       RULES EDITOR
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .rules-manager {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .rules-manager {
+        grid-template-columns: 1fr;
+      }
+      .rules-sidebar {
+        order: 2;
+      }
+    }
+
+    .rules-sidebar {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .rules-list-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rule-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .rule-list-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .rule-list-item.active {
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+    }
+
+    .rule-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .rule-status.green { background: var(--green); }
+    .rule-status.yellow { background: var(--yellow); }
+    .rule-status.red { background: var(--red); }
+
+    .rule-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rule-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rule-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .rules-editor-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rule-name-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      width: 160px;
+    }
+
+    .rule-name-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-width: 160px;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s ease;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .rules-editor-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 300px;
+    }
+
+    .rules-editor {
+      display: flex;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: 300px;
+    }
+
+    .line-numbers {
+      padding: 16px 12px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      text-align: right;
+      user-select: none;
+      min-width: 40px;
+    }
+
+    .editor-area {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+    }
+
+    .syntax-highlight {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      pointer-events: none;
+      color: transparent;
+    }
+
+    .rules-textarea {
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      position: relative;
+      z-index: 1;
+      caret-color: var(--accent);
+    }
+
+    /* Syntax highlighting colors */
+    .syntax-highlight .keyword { color: #c678dd; }
+    .syntax-highlight .rule-kw { color: #e5c07b; font-weight: bold; }
+    .syntax-highlight .string { color: #98c379; }
+    .syntax-highlight .number { color: #d19a66; }
+    .syntax-highlight .operator { color: #56b6c2; }
+    .syntax-highlight .comment { color: var(--text-muted); font-style: italic; }
+    .syntax-highlight .property { color: #e06c75; }
+    .syntax-highlight .builtin { color: #61afef; }
+
+    .autocomplete-popup {
+      position: absolute;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-width: 200px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .autocomplete-popup.visible {
+      display: block;
+    }
+
+    .autocomplete-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .autocomplete-item:hover, .autocomplete-item.selected {
+      background: var(--bg-hover);
+    }
+
+    .ac-icon {
+      font-size: 14px;
+    }
+
+    .ac-name {
+      font-family: 'JetBrains Mono', monospace;
+      flex: 1;
+    }
+
+    .ac-type {
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .keyword-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-secondary);
+    }
+
+    .keyword-chip {
+      padding: 4px 10px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .keyword-chip:hover {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Test Panel */
+    .test-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .test-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .test-toggle {
+      transition: transform 0.2s ease;
+    }
+
+    .test-toggle.open {
+      transform: rotate(180deg);
+    }
+
+    .test-body {
+      padding: 16px;
+      background: var(--bg-secondary);
+    }
+
+    .test-body.collapsed {
+      display: none;
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .test-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .test-input-pane {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .test-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .test-textarea {
+      flex: 1;
+      min-height: 100px;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .test-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .test-result {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .result-header.success {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .result-header.error {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .trace-output {
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .trace-step {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .trace-expr {
+      color: var(--text-secondary);
+    }
+
+    .trace-arrow {
+      color: var(--text-muted);
+    }
+
+    .trace-eval {
+      color: var(--text-muted);
+    }
+
+    .trace-result {
+      font-weight: 600;
+    }
+
+    .trace-result.success { color: var(--green); }
+    .trace-result.error { color: var(--red); }
+
+    .trace-final {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trace-label {
+      color: var(--text-muted);
+    }
+
+    /* Validation Panel */
+    .validation-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .validation-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .validation-header.error {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .validation-header.warning {
+      background: var(--yellow-bg);
+      color: var(--yellow);
+    }
+
+    .validation-list {
+      padding: 8px;
+      background: var(--bg-tertiary);
+    }
+
+    .validation-item {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .validation-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .validation-item.error .val-line { color: var(--red); }
+    .validation-item.warning .val-line { color: var(--yellow); }
+
+    .val-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .val-msg {
+      color: var(--text-secondary);
+    }
+
+    /* SafeScript Reference */
+    .safescript-ref {
+      margin-top: 16px;
+    }
+
+    .safescript-ref .card-header {
+      cursor: pointer;
+    }
+
+    .toggle-icon {
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-icon.open {
+      transform: rotate(90deg);
+    }
+
+    .safescript-ref-body {
+      padding: 16px;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .ref-section {
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+    }
+
+    .ref-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .ref-items {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    .ref-items code {
+      color: var(--accent);
+      background: none;
+      padding: 0;
+    }
+
+    .ref-items.forbidden code {
+      color: var(--red);
+    }
+
+    /* Legacy editor support */
+    .editor-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      height: 400px;
+    }
+
+    @media (max-width: 768px) {
+      .editor-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+
+    .editor-pane {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-header {
+      padding: 10px 16px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .editor-content {
+      flex: 1;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+    }
+
+    .result-success { color: var(--green); }
+    .result-error { color: var(--red); }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       TIMELINE
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 20px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-secondary);
+    }
+
+    .timeline-item.completed::before {
+      background: var(--green);
+    }
+
+    .timeline-item.pending::before {
+      background: var(--yellow);
+    }
+
+    .timeline-item.failed::before {
+      background: var(--red);
+    }
+
+    .timeline-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .timeline-content {
+      font-size: 14px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       FORM ELEMENTS
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       ADDRESS DISPLAY
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .address-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .address-display .address {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       EPOCH COUNTDOWN
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .countdown {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .countdown-item {
+      text-align: center;
+    }
+
+    .countdown-value {
+      font-size: 36px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .countdown-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       SWARM VISUALIZATION
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .swarm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+      gap: 8px;
+    }
+
+    .swarm-node {
+      aspect-ratio: 1;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .swarm-node:hover {
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .swarm-node.leader {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .swarm-node.ejected {
+      border-color: var(--red);
+      background: var(--red-bg);
+      opacity: 0.5;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       PAGES (TABS)
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       MOBILE RESPONSIVE
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      z-index: 101;
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-nav .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.visible {
+        display: block;
+      }
+
+      .mobile-nav {
+        display: flex;
+      }
+
+      .main {
+        margin-left: 0;
+        padding-top: var(--header-height);
+      }
+
+      .header {
+        display: none;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .editor-pane {
+        height: 250px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .balance-integer {
+        font-size: 36px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       FEATURES GRID
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      padding: 20px;
+      background: var(--accent-glow);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+
+    .feature-card .icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       ACTIVITY LIST
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .activity-item:hover {
+      border-color: var(--accent);
+    }
+
+    .activity-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-glow);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .activity-info {
+      flex: 1;
+    }
+
+    .activity-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .activity-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .activity-weight {
+      text-align: right;
+    }
+
+    .activity-weight-value {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .activity-weight-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       SEARCH
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    .search-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Navigation -->
+  <nav class="mobile-nav">
+    <div class="logo-section">
+      <span class="logo">⛅️</span>
+      <span class="brand">Intercloud</span>
+    </div>
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+  </nav>
+
+  <!-- Overlay for mobile -->
+  <div class="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">⛅️</span>
+      <span class="brand">Intercloud</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="overview">
+        <span class="icon">📊</span>
+        <span>Overview</span>
+      </button>
+      <button class="nav-item" data-page="wallet">
+        <span class="icon">💰</span>
+        <span>Wallet</span>
+      </button>
+      <button class="nav-item" data-page="watcher">
+        <span class="icon">👁️</span>
+        <span>Watcher</span>
+      </button>
+      <button class="nav-item" data-page="explorer">
+        <span class="icon">🔍</span>
+        <span>Explorer</span>
+      </button>
+      <button class="nav-item" data-page="rails">
+        <span class="icon">🚂</span>
+        <span>Rails</span>
+      </button>
+      <button class="nav-item" data-page="rules">
+        <span class="icon">📜</span>
+        <span>RULES</span>
+      </button>
+      <button class="nav-item" data-page="swarms">
+        <span class="icon">🐝</span>
+        <span>Swarms</span>
+      </button>
+      <button class="nav-item" data-page="epochs">
+        <span class="icon">⏱️</span>
+        <span>Epochs</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <span class="icon">⚙️</span>
+        <span>Settings</span>
+      </button>
+      <a href="docs/index.html" class="nav-item nav-link" target="_blank">
+        <span class="icon">📖</span>
+        <span>Docs</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="connect-btn" id="connectBtn" onclick="toggleConnect()">
+        Connect Wallet
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <header class="header">
+      <h1 class="header-title" id="pageTitle">Overview</h1>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: OVERVIEW
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page active" id="page-overview">
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="stat-label">Total ❖ Staked</div>
+            <div class="stat-value">
+              <span class="symbol">❖</span>
+              <span id="totalStaked">1,234,567</span>
+            </div>
+            <div class="stat-change positive">↑ 2.4% this epoch</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Activities</div>
+            <div class="stat-value">
+              <span id="activeActivities">8,421</span>
+            </div>
+            <div class="stat-change positive">↑ 156 new</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Watchers Online</div>
+            <div class="stat-value">
+              <span id="watchersOnline">1,847</span>
+            </div>
+            <div class="stat-change">98.2% uptime</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Current Epoch</div>
+            <div class="stat-value">
+              <span id="currentEpoch">4,721</span>
+            </div>
+            <div class="stat-change">2h 34m remaining</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">📈</span> Network Health</span>
+            </div>
+            <div class="features-grid">
+              <div class="feature-card">
+                <div class="icon">🟢</div>
+                <h3>7,842 Green</h3>
+                <p>93.1% finalized</p>
+              </div>
+              <div class="feature-card">
+                <div class="icon">🟡</div>
+                <h3>547 Yellow</h3>
+                <p>6.5% pending</p>
+              </div>
+              <div class="feature-card">
+                <div class="icon">🔴</div>
+                <h3>32 Red</h3>
+                <p>0.4% paused</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">⚡</span> Your Summary</span>
+            </div>
+            <div class="stat-card" style="background: transparent; border: none; padding: 0;">
+              <div class="stat-label">Your Balance</div>
+              <div class="balance-display">
+                <span class="balance-symbol">❖</span>
+                <span class="balance-integer" id="userBalance">1,234</span>
+                <span class="balance-decimal">.56</span>
+              </div>
+              <div class="balance-fiat">≈ $12,345.60 USD</div>
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 20px;">
+              <div>
+                <div class="stat-label">Your Activities</div>
+                <div style="font-size: 24px; font-weight: 600;">12</div>
+              </div>
+              <div>
+                <div class="stat-label">Watcher Status</div>
+                <span class="status-badge green">
+                  <span class="status-dot"></span>
+                  Online
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">📜</span> Recent Activity</span>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Activity</th>
+                <th>Hash</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="recentActivity">
+              <tr>
+                <td>Attestation</td>
+                <td>act_7x8k2m</td>
+                <td class="table-mono">0x3a7f...8c2d</td>
+                <td><span class="status-badge green"><span class="status-dot"></span> Green</span></td>
+                <td class="table-mono">2 min ago</td>
+              </tr>
+              <tr>
+                <td>Transfer</td>
+                <td>act_9p3n1q</td>
+                <td class="table-mono">0x9b2e...4f1a</td>
+                <td><span class="status-badge yellow"><span class="status-dot"></span> Yellow</span></td>
+                <td class="table-mono">5 min ago</td>
+              </tr>
+              <tr>
+                <td>Rail Created</td>
+                <td>act_2m5k8j</td>
+                <td class="table-mono">0x1c4d...7e3b</td>
+                <td><span class="status-badge green"><span class="status-dot"></span> Green</span></td>
+                <td class="table-mono">12 min ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: WALLET
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-wallet">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">💰</span> Balance</span>
+            <a href="docs/console.html#wallet" class="help-link" target="_blank" title="Wallet Documentation">❓</a>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 20px;">
+            <div>
+              <div class="balance-display">
+                <span class="balance-symbol">❖</span>
+                <span class="balance-integer">1,234</span>
+                <span class="balance-decimal">.56</span>
+              </div>
+              <div class="balance-fiat">≈ $12,345.60 USD</div>
+            </div>
+            <div style="width: 120px; height: 120px; background: var(--bg-tertiary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+              QR Code
+            </div>
+          </div>
+
+          <div class="address-display" style="margin-top: 20px;">
+            <span class="address" id="walletAddress">inter1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t</span>
+            <button class="copy-btn" onclick="copyAddress()">Copy</button>
+          </div>
+
+          <div class="action-buttons">
+            <button class="action-btn" onclick="showReceive()">
+              <span class="icon">📥</span>
+              <span class="label">Receive</span>
+            </button>
+            <button class="action-btn" onclick="showSend()">
+              <span class="icon">📤</span>
+              <span class="label">Send</span>
+            </button>
+            <button class="action-btn" onclick="showSwap()">
+              <span class="icon">🔄</span>
+              <span class="label">Swap</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🪙</span> Power-of-2 Coins</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            Your balance is held as power-of-2 denominations for exact change.
+          </p>
+          <div class="grid-4">
+            <div class="stat-card">
+              <div class="stat-label">2¹⁰ = 1024</div>
+              <div class="stat-value">1<span class="unit">coin</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">2⁷ = 128</div>
+              <div class="stat-value">1<span class="unit">coin</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">2⁶ = 64</div>
+              <div class="stat-value">1<span class="unit">coin</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">2⁴ = 16</div>
+              <div class="stat-value">1<span class="unit">coin</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">📜</span> Transaction History</span>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Counterparty</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Received</td>
+                <td class="table-mono">inter1xyz...789</td>
+                <td class="table-amount incoming">+❖ 100.00</td>
+                <td><span class="status-badge green"><span class="status-dot"></span> Green</span></td>
+                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Endorse</button></td>
+              </tr>
+              <tr>
+                <td>Sent</td>
+                <td class="table-mono">inter1abc...456</td>
+                <td class="table-amount outgoing">-❖ 50.00</td>
+                <td><span class="status-badge yellow"><span class="status-dot"></span> Yellow</span></td>
+                <td><span style="font-size: 12px; color: var(--text-muted);">Pending...</span></td>
+              </tr>
+              <tr>
+                <td>Received</td>
+                <td class="table-mono">inter1def...012</td>
+                <td class="table-amount incoming">+❖ 1,000.00</td>
+                <td><span class="status-badge green"><span class="status-dot"></span> Endorsed</span></td>
+                <td><span style="font-size: 12px; color: var(--green);">✓ Complete</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: WATCHER
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-watcher">
+        <div class="page-help"><a href="docs/console.html#watcher" target="_blank">📖 Watcher Documentation</a></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">👁️</span> Watcher Status</span>
+              <span class="status-badge green"><span class="status-dot"></span> Online</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div class="stat-label">Stake</div>
+                <div class="stat-value"><span class="symbol">❖</span> 1,000</div>
+              </div>
+              <div>
+                <div class="stat-label">Role</div>
+                <div style="font-size: 20px; font-weight: 600;">Non-Leader</div>
+              </div>
+              <div>
+                <div class="stat-label">Swarm</div>
+                <div class="table-mono" style="font-size: 14px;">swarm_7a3b2c</div>
+              </div>
+              <div>
+                <div class="stat-label">Uptime</div>
+                <div style="font-size: 20px; font-weight: 600;">99.8%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">🎰</span> Leader Lottery</span>
+            </div>
+            <div class="stat-label">Current Leader</div>
+            <div class="table-mono" style="margin-bottom: 12px;">inter1leader...xyz (3 epochs)</div>
+            <div class="stat-label">Your Position</div>
+            <div style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">#4 of 10</div>
+            <div class="progress-bar" style="margin-bottom: 8px;">
+              <div class="progress-fill" style="width: 40%;"></div>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted);">
+              ~10% chance if leader is removed
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">📊</span> This Epoch</span>
+          </div>
+          <div class="grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Attestations Signed</div>
+              <div class="stat-value">1,247</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Gossip Forwarded</div>
+              <div class="stat-value">3,891</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Spot Checks</div>
+              <div class="stat-value">42/42</div>
+              <div class="stat-change positive">100% pass rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Earnings</div>
+              <div class="stat-value"><span class="symbol">❖</span> 0.00</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Non-leaders earn privilege only</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">📈</span> All-Time Stats</span>
+          </div>
+          <div class="grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Total Attestations</div>
+              <div class="stat-value">847,291</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Epochs as Leader</div>
+              <div class="stat-value">12</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Earned</div>
+              <div class="stat-value"><span class="symbol">❖</span> 42.17</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">PoCs Submitted</div>
+              <div class="stat-value">3</div>
+              <div class="stat-change positive">2 bounties won</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: EXPLORER
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-explorer">
+        <div class="page-help"><a href="docs/console.html#explorer" target="_blank">📖 Explorer Documentation</a></div>
+
+        <!-- Graph Controls Bar -->
+        <div class="graph-toolbar">
+          <div class="toolbar-left">
+            <div class="filter-group">
+              <label class="filter-label">Filter:</label>
+              <select class="filter-select" id="graphFilterStatus">
+                <option value="all">All Status</option>
+                <option value="green">🟢 Green Only</option>
+                <option value="yellow">🟡 Yellow Only</option>
+                <option value="red">🔴 Red Only</option>
+              </select>
+              <select class="filter-select" id="graphFilterSwarm">
+                <option value="all">All Swarms</option>
+                <option value="swarm_7a3b2c">swarm_7a3b2c</option>
+                <option value="swarm_2b4c6d">swarm_2b4c6d</option>
+                <option value="swarm_1a2b3c">swarm_1a2b3c</option>
+              </select>
+            </div>
+            <div class="search-inline">
+              <input type="text" class="search-input-small" id="graphSearch" placeholder="Search activity...">
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <div class="view-toggle">
+              <button class="view-btn active" data-view="graph" title="Graph View">🗺️</button>
+              <button class="view-btn" data-view="list" title="List View">📋</button>
+              <button class="view-btn" data-view="flows" title="Flow Animation">🌊</button>
+            </div>
+            <div class="zoom-controls">
+              <button class="btn btn-icon" onclick="graphZoom(0.8)" title="Zoom Out">−</button>
+              <span class="zoom-level" id="zoomLevel">100%</span>
+              <button class="btn btn-icon" onclick="graphZoom(1.25)" title="Zoom In">+</button>
+              <button class="btn btn-icon" onclick="graphReset()" title="Reset">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Network Graph -->
+        <div class="graph-wrapper" id="graphWrapper">
+          <svg id="networkSvg" class="network-svg"></svg>
+
+          <!-- Graph Legend -->
+          <div class="graph-legend">
+            <div class="legend-title">Legend</div>
+            <div class="legend-item"><span class="legend-node green"></span> Green (Finalized)</div>
+            <div class="legend-item"><span class="legend-node yellow"></span> Yellow (Pending)</div>
+            <div class="legend-item"><span class="legend-node red"></span> Red (Paused)</div>
+            <div class="legend-item"><span class="legend-edge"></span> Rail (Subscription)</div>
+            <div class="legend-item"><span class="legend-flow"></span> Active Flow</div>
+          </div>
+
+          <!-- Touch hint for mobile -->
+          <div class="touch-hint" id="touchHint">
+            Pinch to zoom • Drag to pan • Tap node for details
+          </div>
+        </div>
+
+        <!-- Node Detail Panel (slides in on selection) -->
+        <div class="detail-panel" id="detailPanel">
+          <div class="detail-header">
+            <div class="detail-title">
+              <span class="detail-icon">📦</span>
+              <span id="detailNodeId">act_7x8k2m</span>
+            </div>
+            <button class="btn btn-icon detail-close" onclick="closeDetailPanel()">×</button>
+          </div>
+          <div class="detail-body">
+            <div class="detail-section">
+              <div class="detail-label">Status</div>
+              <span class="status-badge green" id="detailStatus"><span class="status-dot"></span> Green</span>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Weight</div>
+              <div class="detail-value" id="detailWeight">❖ 10,000</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Swarm</div>
+              <div class="detail-value" id="detailSwarm">swarm_7a3b2c</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Watchers</div>
+              <div class="detail-value" id="detailWatchers">10 active</div>
+            </div>
+            <div class="detail-section">
+              <div class="detail-label">Hash Chain</div>
+              <div class="detail-mono" id="detailHash">0x3a7f...8c2d</div>
+              <div class="detail-sub">847 attestations</div>
+            </div>
+
+            <div class="detail-divider"></div>
+
+            <div class="detail-section">
+              <div class="detail-label">Inbound Rails</div>
+              <div class="rail-list" id="inboundRails">
+                <div class="rail-item">
+                  <span class="rail-arrow">←</span>
+                  <span class="rail-source">act_2m5k8j</span>
+                  <span class="rail-limit">500/hr</span>
+                  <span class="rail-util">78%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <div class="detail-label">Outbound Rails</div>
+              <div class="rail-list" id="outboundRails">
+                <div class="rail-item">
+                  <span class="rail-arrow">→</span>
+                  <span class="rail-source">act_9p3n1q</span>
+                  <span class="rail-limit">1000/hr</span>
+                  <span class="rail-util">35%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-divider"></div>
+
+            <div class="detail-section">
+              <div class="detail-label">Rules Applied</div>
+              <div class="rules-list" id="detailRules">
+                <div class="rule-chip" onclick="viewRule('transfer_cap')">
+                  <span class="rule-icon">📜</span> transfer_cap
+                </div>
+                <div class="rule-chip" onclick="viewRule('rate_limit')">
+                  <span class="rule-icon">📜</span> rate_limit
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-actions">
+              <button class="btn btn-secondary" onclick="centerOnNode()">Center</button>
+              <button class="btn btn-secondary" onclick="showNeighbors()">Neighbors</button>
+              <button class="btn btn-primary" onclick="viewActivity()">View Activity</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge Detail Tooltip -->
+        <div class="edge-tooltip" id="edgeTooltip">
+          <div class="tooltip-header">
+            <span class="tooltip-title">Rail</span>
+          </div>
+          <div class="tooltip-body">
+            <div class="tooltip-row">
+              <span class="tooltip-label">From:</span>
+              <span class="tooltip-value" id="edgeFrom">act_7x8k2m</span>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">To:</span>
+              <span class="tooltip-value" id="edgeTo">act_9p3n1q</span>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">Coin:</span>
+              <span class="tooltip-value" id="edgeCoin">❖ Intercoin X</span>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">Limit:</span>
+              <span class="tooltip-value" id="edgeLimit">1,000/hour</span>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">Current:</span>
+              <div class="tooltip-progress">
+                <div class="progress-bar small"><div class="progress-fill green" id="edgeUtilBar" style="width:35%"></div></div>
+                <span id="edgeUtil">350/1,000</span>
+              </div>
+            </div>
+            <div class="tooltip-row">
+              <span class="tooltip-label">Rule:</span>
+              <span class="tooltip-value tooltip-link" id="edgeRule">transfer_cap</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity List View (hidden by default) -->
+        <div class="list-view" id="listView" style="display:none;">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search activities by ID, weight, or swarm...">
+          </div>
+          <div class="activity-list" id="activityList">
+            <div class="activity-item" data-id="act_7x8k2m" onclick="selectActivity('act_7x8k2m')">
+              <div class="activity-icon">📦</div>
+              <div class="activity-info">
+                <div class="activity-name">act_7x8k2m</div>
+                <div class="activity-meta">Swarm: swarm_7a3b2c • 10 watchers • 847 attestations</div>
+              </div>
+              <div class="activity-weight">
+                <div class="activity-weight-value">❖ 10,000</div>
+                <div class="activity-weight-label">Weight</div>
+              </div>
+              <span class="status-badge green"><span class="status-dot"></span></span>
+            </div>
+            <div class="activity-item" data-id="act_9p3n1q" onclick="selectActivity('act_9p3n1q')">
+              <div class="activity-icon">📦</div>
+              <div class="activity-info">
+                <div class="activity-name">act_9p3n1q</div>
+                <div class="activity-meta">Swarm: swarm_2b4c6d • 8 watchers • 523 attestations</div>
+              </div>
+              <div class="activity-weight">
+                <div class="activity-weight-value">❖ 5,000</div>
+                <div class="activity-weight-label">Weight</div>
+              </div>
+              <span class="status-badge yellow"><span class="status-dot"></span></span>
+            </div>
+            <div class="activity-item" data-id="act_2m5k8j" onclick="selectActivity('act_2m5k8j')">
+              <div class="activity-icon">📦</div>
+              <div class="activity-info">
+                <div class="activity-name">act_2m5k8j</div>
+                <div class="activity-meta">Swarm: swarm_1a2b3c • 12 watchers • 1,247 attestations</div>
+              </div>
+              <div class="activity-weight">
+                <div class="activity-weight-value">❖ 25,000</div>
+                <div class="activity-weight-label">Weight</div>
+              </div>
+              <span class="status-badge green"><span class="status-dot"></span></span>
+            </div>
+            <div class="activity-item" data-id="act_4k9m2p" onclick="selectActivity('act_4k9m2p')">
+              <div class="activity-icon">📦</div>
+              <div class="activity-info">
+                <div class="activity-name">act_4k9m2p</div>
+                <div class="activity-meta">Swarm: swarm_7a3b2c • 10 watchers • 312 attestations</div>
+              </div>
+              <div class="activity-weight">
+                <div class="activity-weight-value">❖ 2,500</div>
+                <div class="activity-weight-label">Weight</div>
+              </div>
+              <span class="status-badge green"><span class="status-dot"></span></span>
+            </div>
+            <div class="activity-item" data-id="act_8x2n5q" onclick="selectActivity('act_8x2n5q')">
+              <div class="activity-icon">📦</div>
+              <div class="activity-info">
+                <div class="activity-name">act_8x2n5q</div>
+                <div class="activity-meta">Swarm: swarm_2b4c6d • 8 watchers • 89 attestations</div>
+              </div>
+              <div class="activity-weight">
+                <div class="activity-weight-value">❖ 750</div>
+                <div class="activity-weight-label">Weight</div>
+              </div>
+              <span class="status-badge red"><span class="status-dot"></span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: RAILS
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-rails">
+        <div class="page-help"><a href="docs/rails.html" target="_blank">📖 Rails Documentation</a></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🚂</span> Your Rails</span>
+            <button class="btn btn-primary">+ Create Rail</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>From</th>
+                <th>To</th>
+                <th>Coin</th>
+                <th>Limit</th>
+                <th>Utilization</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="table-mono">act_7x8k2m</td>
+                <td class="table-mono">act_9p3n1q</td>
+                <td>❖ Intercoin X</td>
+                <td>1,000/hour</td>
+                <td>
+                  <div class="progress-bar" style="width: 100px;">
+                    <div class="progress-fill green" style="width: 35%;"></div>
+                  </div>
+                  <span style="font-size: 11px; color: var(--text-muted);">350/1,000</span>
+                </td>
+                <td><span class="status-badge green"><span class="status-dot"></span> Active</span></td>
+              </tr>
+              <tr>
+                <td class="table-mono">act_2m5k8j</td>
+                <td class="table-mono">act_7x8k2m</td>
+                <td>CommunityCoin</td>
+                <td>500/day</td>
+                <td>
+                  <div class="progress-bar" style="width: 100px;">
+                    <div class="progress-fill yellow" style="width: 78%;"></div>
+                  </div>
+                  <span style="font-size: 11px; color: var(--text-muted);">390/500</span>
+                </td>
+                <td><span class="status-badge green"><span class="status-dot"></span> Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">📊</span> Capacity Analysis</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">From Activity</label>
+              <input type="text" class="form-input" placeholder="act_...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">To Activity</label>
+              <input type="text" class="form-input" placeholder="act_...">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;">Calculate Max Flow</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">⏰</span> Rate Limits</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+              Rails enforce rate limits at multiple time scales to prevent sudden drains.
+            </p>
+            <div style="display: grid; gap: 8px;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>Per Second</span><span class="table-mono">10</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span>Per Minute</span><span class="table-mono">100</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span>Per Hour</span><span class="table-mono">1,000</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span>Per Day</span><span class="table-mono">10,000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: RULES
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-rules">
+        <div class="page-help"><a href="docs/rules.html" target="_blank">📖 RULES Language Documentation</a></div>
+
+        <!-- Rules List -->
+        <div class="rules-manager">
+          <div class="card rules-sidebar">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">📜</span> Rules</span>
+              <button class="btn btn-primary btn-sm" onclick="newRule()">+ New</button>
+            </div>
+            <div class="rules-list-panel">
+              <div class="rule-list-item active" data-rule="transfer_cap" onclick="loadRule('transfer_cap')">
+                <span class="rule-status green"></span>
+                <div class="rule-info">
+                  <div class="rule-name">transfer_cap</div>
+                  <div class="rule-desc">Max 10% per transfer</div>
+                </div>
+              </div>
+              <div class="rule-list-item" data-rule="rate_limit" onclick="loadRule('rate_limit')">
+                <span class="rule-status green"></span>
+                <div class="rule-info">
+                  <div class="rule-name">rate_limit</div>
+                  <div class="rule-desc">1000/hour limit</div>
+                </div>
+              </div>
+              <div class="rule-list-item" data-rule="kyc_required" onclick="loadRule('kyc_required')">
+                <span class="rule-status yellow"></span>
+                <div class="rule-info">
+                  <div class="rule-name">kyc_required</div>
+                  <div class="rule-desc">Verify for >1000</div>
+                </div>
+              </div>
+              <div class="rule-list-item" data-rule="cooldown" onclick="loadRule('cooldown')">
+                <span class="rule-status green"></span>
+                <div class="rule-info">
+                  <div class="rule-name">cooldown</div>
+                  <div class="rule-desc">60s between sends</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rule Editor -->
+          <div class="card rules-editor-card">
+            <div class="card-header">
+              <span class="card-title">
+                <span class="icon">✏️</span>
+                <input type="text" class="rule-name-input" id="ruleNameInput" value="transfer_cap" placeholder="Rule name">
+              </span>
+              <div class="editor-actions">
+                <div class="dropdown" id="templateDropdown">
+                  <button class="btn btn-secondary" onclick="toggleTemplates()">📋 Templates</button>
+                  <div class="dropdown-menu" id="templateMenu">
+                    <div class="dropdown-item" onclick="insertTemplate('transfer')">Transfer Limit</div>
+                    <div class="dropdown-item" onclick="insertTemplate('rate')">Rate Limit</div>
+                    <div class="dropdown-item" onclick="insertTemplate('kyc')">KYC Check</div>
+                    <div class="dropdown-item" onclick="insertTemplate('cooldown')">Cooldown Period</div>
+                    <div class="dropdown-item" onclick="insertTemplate('whitelist')">Whitelist Only</div>
+                    <div class="dropdown-item" onclick="insertTemplate('multisig')">Multi-Signature</div>
+                  </div>
+                </div>
+                <button class="btn btn-secondary" onclick="validateRule()">✓ Validate</button>
+                <button class="btn btn-primary" onclick="deployRule()">🚀 Deploy</button>
+              </div>
+            </div>
+
+            <!-- RULES Editor with Syntax Highlighting -->
+            <div class="rules-editor-wrapper">
+              <div class="rules-editor" id="rulesEditor">
+                <div class="line-numbers" id="lineNumbers"></div>
+                <div class="editor-area">
+                  <div class="syntax-highlight" id="syntaxHighlight"></div>
+                  <textarea class="rules-textarea" id="rulesTextarea" spellcheck="false" oninput="onRulesInput()" onkeydown="onRulesKeydown(event)" onclick="hideAutocomplete()">/**
+ * @safescript 1.0
+ * @needs state.balance, action.amount, action.to
+ */
+
+RULE transfer_cap
+  DESCRIPTION "Limit transfers to 10% of balance"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+
+REQUIRE
+  state.balance >= action.amount
+  && action.amount > 0
+  && action.amount <= state.balance * 0.1
+  && action.to.startsWith("inter1")
+
+EFFECT
+  state.balance -= action.amount
+  recipient.balance += action.amount</textarea>
+                </div>
+              </div>
+
+              <!-- Autocomplete Popup -->
+              <div class="autocomplete-popup" id="autocompletePopup">
+                <div class="autocomplete-item selected" data-value="state.balance">
+                  <span class="ac-icon">📊</span>
+                  <span class="ac-name">state.balance</span>
+                  <span class="ac-type">number</span>
+                </div>
+                <div class="autocomplete-item" data-value="state.owner">
+                  <span class="ac-icon">👤</span>
+                  <span class="ac-name">state.owner</span>
+                  <span class="ac-type">string</span>
+                </div>
+                <div class="autocomplete-item" data-value="action.amount">
+                  <span class="ac-icon">💰</span>
+                  <span class="ac-name">action.amount</span>
+                  <span class="ac-type">number</span>
+                </div>
+              </div>
+
+              <!-- Keyword Reference -->
+              <div class="keyword-bar">
+                <span class="keyword-chip" onclick="insertKeyword('RULE')">RULE</span>
+                <span class="keyword-chip" onclick="insertKeyword('WHEN')">WHEN</span>
+                <span class="keyword-chip" onclick="insertKeyword('REQUIRE')">REQUIRE</span>
+                <span class="keyword-chip" onclick="insertKeyword('EFFECT')">EFFECT</span>
+                <span class="keyword-chip" onclick="insertKeyword('APPLIES_TO')">APPLIES_TO</span>
+                <span class="keyword-chip" onclick="insertKeyword('DESCRIPTION')">DESCRIPTION</span>
+              </div>
+            </div>
+
+            <!-- Test Panel -->
+            <div class="test-panel">
+              <div class="test-header" onclick="toggleTestPanel()">
+                <span>🧪 Test & Debug</span>
+                <span class="test-toggle" id="testToggle">▼</span>
+              </div>
+              <div class="test-body" id="testBody">
+                <div class="test-grid">
+                  <div class="test-input-pane">
+                    <div class="test-label">State</div>
+                    <textarea class="test-textarea" id="testState">{
+  "balance": 1000,
+  "owner": "inter1abc..."
+}</textarea>
+                  </div>
+                  <div class="test-input-pane">
+                    <div class="test-label">Action</div>
+                    <textarea class="test-textarea" id="testAction">{
+  "type": "transfer",
+  "amount": 50,
+  "to": "inter1xyz..."
+}</textarea>
+                  </div>
+                </div>
+                <div class="test-actions">
+                  <button class="btn btn-primary" onclick="evaluateRule()">▶ Run Test</button>
+                  <button class="btn btn-secondary" onclick="stepThrough()">⏯ Step Through</button>
+                </div>
+                <div class="test-result" id="testResult">
+                  <div class="result-header success">
+                    <span class="result-icon">✓</span>
+                    <span class="result-text">Rule passed: transfer allowed</span>
+                  </div>
+                  <div class="trace-output">
+                    <div class="trace-step">
+                      <span class="trace-expr">action.type == "transfer"</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-result success">true</span>
+                    </div>
+                    <div class="trace-step">
+                      <span class="trace-expr">state.balance >= action.amount</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-eval">1000 >= 50</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-result success">true</span>
+                    </div>
+                    <div class="trace-step">
+                      <span class="trace-expr">action.amount > 0</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-eval">50 > 0</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-result success">true</span>
+                    </div>
+                    <div class="trace-step">
+                      <span class="trace-expr">action.amount <= state.balance * 0.1</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-eval">50 <= 100</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-result success">true</span>
+                    </div>
+                    <div class="trace-step">
+                      <span class="trace-expr">action.to.startsWith("inter1")</span>
+                      <span class="trace-arrow">→</span>
+                      <span class="trace-result success">true</span>
+                    </div>
+                    <div class="trace-final">
+                      <span class="trace-label">REQUIRE:</span>
+                      <span class="trace-result success">✓ All conditions met</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation Errors -->
+            <div class="validation-panel" id="validationPanel" style="display:none;">
+              <div class="validation-header error">
+                <span class="validation-icon">⚠️</span>
+                <span>2 issues found</span>
+              </div>
+              <div class="validation-list">
+                <div class="validation-item error" onclick="gotoLine(5)">
+                  <span class="val-line">Line 5:</span>
+                  <span class="val-msg">Unknown property 'state.balancee' - did you mean 'state.balance'?</span>
+                </div>
+                <div class="validation-item warning" onclick="gotoLine(8)">
+                  <span class="val-line">Line 8:</span>
+                  <span class="val-msg">Division by zero possible if 'action.divisor' is 0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SafeScript Reference (collapsible) -->
+        <div class="card safescript-ref">
+          <div class="card-header" onclick="toggleSafeScriptRef()">
+            <span class="card-title"><span class="icon">📖</span> SafeScript Quick Reference</span>
+            <span class="toggle-icon" id="ssRefToggle">▶</span>
+          </div>
+          <div class="safescript-ref-body" id="ssRefBody" style="display:none;">
+            <div class="ref-grid">
+              <div class="ref-section">
+                <div class="ref-title">Allowed Operators</div>
+                <div class="ref-items">
+                  <code>+ - * / %</code> arithmetic<br>
+                  <code>== != < > <= >=</code> comparison<br>
+                  <code>&& || !</code> logical<br>
+                  <code>?? ?.</code> nullish coalescing<br>
+                  <code>typeof instanceof</code> type checks
+                </div>
+              </div>
+              <div class="ref-section">
+                <div class="ref-title">Built-in Globals</div>
+                <div class="ref-items">
+                  <code>Math.*</code> all math functions<br>
+                  <code>Object.keys/values/entries</code><br>
+                  <code>Array.isArray/from/of</code><br>
+                  <code>String.fromCharCode</code><br>
+                  <code>JSON.parse/stringify</code>
+                </div>
+              </div>
+              <div class="ref-section">
+                <div class="ref-title">Forbidden</div>
+                <div class="ref-items forbidden">
+                  <code>new delete class import</code><br>
+                  <code>async await yield</code><br>
+                  <code>eval Function globalThis</code><br>
+                  <code>fetch setTimeout</code><br>
+                  <code>window document process</code>
+                </div>
+              </div>
+              <div class="ref-section">
+                <div class="ref-title">RULES Keywords</div>
+                <div class="ref-items">
+                  <code>RULE</code> rule declaration<br>
+                  <code>WHEN</code> trigger condition<br>
+                  <code>REQUIRE</code> must be true<br>
+                  <code>EFFECT</code> state changes<br>
+                  <code>APPLIES_TO</code> action types
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: SWARMS
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-swarms">
+        <div class="page-help"><a href="docs/console.html#swarms" target="_blank">📖 Swarms Documentation</a></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🐝</span> Your Swarms</span>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-icon">🐝</div>
+              <div class="activity-info">
+                <div class="activity-name">swarm_7a3b2c</div>
+                <div class="activity-meta">10 members • Leader: inter1leader...xyz • 3 activities</div>
+              </div>
+              <span class="status-badge green"><span class="status-dot"></span> Healthy</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">👥</span> Swarm Composition</span>
+          </div>
+          <div class="swarm-grid" id="swarmGrid">
+            <div class="swarm-node leader" title="Leader">👑</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+            <div class="swarm-node" title="Non-leader (You)">⭐</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+            <div class="swarm-node ejected" title="Ejected">❌</div>
+            <div class="swarm-node" title="Non-leader">👁️</div>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">
+            👑 = Leader • ⭐ = You • ❌ = Ejected (PoC detected)
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">⚡</span> Self-Healing Events</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item completed">
+              <div class="timeline-time">2 hours ago</div>
+              <div class="timeline-content">
+                <strong>PoC Detected</strong> — Watcher inter1bad...xyz equivocated
+              </div>
+            </div>
+            <div class="timeline-item completed">
+              <div class="timeline-time">2 hours ago</div>
+              <div class="timeline-content">
+                <strong>Member Ejected</strong> — inter1bad...xyz removed from swarm
+              </div>
+            </div>
+            <div class="timeline-item completed">
+              <div class="timeline-time">2 hours ago</div>
+              <div class="timeline-content">
+                <strong>Consensus Restored</strong> — 9/10 members remain, supermajority intact
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: EPOCHS
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-epochs">
+        <div class="page-help"><a href="docs/epochs.html" target="_blank">📖 Epochs Documentation</a></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">⏱️</span> Current Epoch #4,721</span>
+          </div>
+          <div class="countdown" id="epochCountdown">
+            <div class="countdown-item">
+              <div class="countdown-value" id="hours">02</div>
+              <div class="countdown-label">Hours</div>
+            </div>
+            <div class="countdown-item">
+              <div class="countdown-value" id="minutes">34</div>
+              <div class="countdown-label">Minutes</div>
+            </div>
+            <div class="countdown-item">
+              <div class="countdown-value" id="seconds">12</div>
+              <div class="countdown-label">Seconds</div>
+            </div>
+          </div>
+          <div class="progress-bar" style="margin-top: 20px;">
+            <div class="progress-fill" style="width: 36%;"></div>
+          </div>
+          <p style="text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+            36% complete • Started 1h 26m ago
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">🎲</span> RANDAO Status</span>
+            </div>
+            <div class="timeline">
+              <div class="timeline-item completed">
+                <div class="timeline-time">Epoch start</div>
+                <div class="timeline-content">Commit phase opened</div>
+              </div>
+              <div class="timeline-item completed">
+                <div class="timeline-time">+1h</div>
+                <div class="timeline-content">Commits received: 1,423/1,847</div>
+              </div>
+              <div class="timeline-item pending">
+                <div class="timeline-time">+3h</div>
+                <div class="timeline-content">Reveal phase (pending)</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-time">+4h</div>
+                <div class="timeline-content">Shuffle seed finalized</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">🏆</span> Bounty Lottery</span>
+            </div>
+            <div class="stat-label">This Epoch</div>
+            <div style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">2 PoCs detected</div>
+            <div class="stat-label">Total Bounty Pool</div>
+            <div class="stat-value"><span class="symbol">❖</span> 2,000</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">
+              Winners selected using RANDAO from epoch #4,722
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">📜</span> Epoch History</span>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Epoch</th>
+                <th>Shuffle Seed</th>
+                <th>PoCs</th>
+                <th>Bounties Paid</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#4,720</td>
+                <td class="table-mono">0x7a3f...2b1c</td>
+                <td>0</td>
+                <td>❖ 0</td>
+                <td>4h 00m</td>
+              </tr>
+              <tr>
+                <td>#4,719</td>
+                <td class="table-mono">0x9b2e...4f1a</td>
+                <td>1</td>
+                <td>❖ 1,000</td>
+                <td>4h 00m</td>
+              </tr>
+              <tr>
+                <td>#4,718</td>
+                <td class="table-mono">0x1c4d...7e3b</td>
+                <td>0</td>
+                <td>❖ 0</td>
+                <td>4h 00m</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           PAGE: SETTINGS
+           ═══════════════════════════════════════════════════════════════════════ -->
+      <section class="page" id="page-settings">
+        <div class="page-help"><a href="docs/cryptography.html" target="_blank">📖 Cryptography & Security</a></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🔑</span> Identity</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Public Key</label>
+            <div class="address-display">
+              <span class="address">inter1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t</span>
+              <button class="copy-btn">Copy</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Signature Format</label>
+            <div style="display: flex; gap: 12px;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="sigFormat" checked> SPHINCS+-SHA2-128s
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="radio" name="sigFormat"> ES256 (P-256)
+              </label>
+            </div>
+          </div>
+          <button class="btn btn-secondary">Rotate Key</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🔔</span> Notifications</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+              <input type="checkbox" checked> Alert when transaction turns Yellow → Red
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+              <input type="checkbox" checked> Alert when PoC detected in your swarm
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+              <input type="checkbox" checked> Alert on epoch transitions
+            </label>
+            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+              <input type="checkbox"> Alert on every attestation signed
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">🎨</span> Display</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Theme</label>
+            <div style="display: flex; gap: 12px;">
+              <button class="btn btn-secondary" onclick="setTheme('light')">☀️ Light</button>
+              <button class="btn btn-secondary" onclick="setTheme('dark')">🌙 Dark</button>
+              <button class="btn btn-secondary" onclick="setTheme('auto')">🔄 Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="icon">💾</span> Export</span>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <button class="btn btn-secondary">Export Wallet</button>
+            <button class="btn btn-secondary">Export Attestation History</button>
+            <button class="btn btn-secondary">Export Settings</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ═══════════════════════════════════════════════════════════════════════════
+    // STATE
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    let isConnected = false;
+    let currentPage = 'overview';
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // NAVIGATION
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const page = item.dataset.page;
+        navigateTo(page);
+
+        // Close mobile sidebar
+        if (window.innerWidth <= 768) {
+          toggleSidebar();
+        }
+      });
+    });
+
+    function navigateTo(page) {
+      currentPage = page;
+
+      // Update nav active state
+      document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.toggle('active', nav.dataset.page === page);
+      });
+
+      // Update page visibility
+      document.querySelectorAll('.page').forEach(p => {
+        p.classList.toggle('active', p.id === `page-${page}`);
+      });
+
+      // Update header title
+      const titles = {
+        overview: 'Overview',
+        wallet: 'Wallet',
+        watcher: 'Watcher',
+        explorer: 'Explorer',
+        rails: 'Rails',
+        rules: 'RULES',
+        swarms: 'Swarms',
+        epochs: 'Epochs',
+        settings: 'Settings'
+      };
+      document.getElementById('pageTitle').textContent = titles[page] || page;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // SIDEBAR TOGGLE (MOBILE)
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.querySelector('.overlay');
+
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('visible');
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // THEME
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    function setTheme(theme) {
+      if (theme === 'auto') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.removeItem('theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      }
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // WALLET CONNECTION
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    function toggleConnect() {
+      isConnected = !isConnected;
+      const btn = document.getElementById('connectBtn');
+
+      if (isConnected) {
+        btn.textContent = 'inter1a2b...s0t';
+        btn.classList.add('connected');
+      } else {
+        btn.textContent = 'Connect Wallet';
+        btn.classList.remove('connected');
+      }
+    }
+
+    function copyAddress() {
+      const address = document.getElementById('walletAddress').textContent;
+      navigator.clipboard.writeText(address).then(() => {
+        alert('Address copied!');
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // WALLET ACTIONS
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    function showReceive() {
+      alert('Share your address to receive ❖ Intercoin X\n\n' +
+            document.getElementById('walletAddress').textContent);
+    }
+
+    function showSend() {
+      const amount = prompt('Amount to send (❖):');
+      if (amount) {
+        const to = prompt('Recipient address (inter1...):');
+        if (to && to.startsWith('inter1')) {
+          alert(`Transaction created!\n\n` +
+                `Amount: ❖${amount}\n` +
+                `To: ${to}\n` +
+                `Signature: SPHINCS+-SHA2-128s\n\n` +
+                `Broadcasting to network...`);
+        } else if (to) {
+          alert('Invalid address. Must start with "inter1"');
+        }
+      }
+    }
+
+    function showSwap() {
+      alert('Swap feature coming soon!\n\nSwap ❖ Intercoin X with other community coins.');
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // RULES EVALUATION
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    function evaluateRule() {
+      const rule = document.getElementById('rulesTextarea')?.value || document.getElementById('ruleEditor')?.value;
+      const stateText = document.getElementById('testState')?.value || '{}';
+      const actionText = document.getElementById('testAction')?.value || '{}';
+
+      try {
+        const state = JSON.parse(stateText);
+        const action = JSON.parse(actionText);
+
+        // Extract REQUIRE block from RULES syntax
+        let requireExpr = rule;
+        const requireMatch = rule.match(/REQUIRE\s+([\s\S]*?)(?:EFFECT|$)/i);
+        if (requireMatch) {
+          requireExpr = requireMatch[1].trim();
+        }
+
+        // Simple evaluation (in real app, would use SafeScript compiler)
+        const result = eval(`
+          const state = ${JSON.stringify(state)};
+          const action = ${JSON.stringify(action)};
+          ${requireExpr}
+        `);
+
+        // Update result display
+        const resultEl = document.getElementById('testResult') || document.getElementById('ruleResult');
+        if (resultEl) {
+          if (resultEl.querySelector) {
+            const header = resultEl.querySelector('.result-header');
+            const text = resultEl.querySelector('.result-text');
+            if (header && text) {
+              header.className = result ? 'result-header success' : 'result-header error';
+              header.querySelector('.result-icon').textContent = result ? '✓' : '✗';
+              text.textContent = result ? 'Rule passed: transfer allowed' : 'Rule failed: transfer denied';
+            }
+          } else {
+            resultEl.textContent = result ? '✓ true' : '✗ false';
+            resultEl.className = result ? 'result-success' : 'result-error';
+          }
+        }
+      } catch (e) {
+        const resultEl = document.getElementById('testResult') || document.getElementById('ruleResult');
+        if (resultEl?.querySelector) {
+          const header = resultEl.querySelector('.result-header');
+          const text = resultEl.querySelector('.result-text');
+          if (header && text) {
+            header.className = 'result-header error';
+            header.querySelector('.result-icon').textContent = '⚠';
+            text.textContent = `Error: ${e.message}`;
+          }
+        } else if (resultEl) {
+          resultEl.textContent = `Error: ${e.message}`;
+          resultEl.className = 'result-error';
+        }
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // RULES EDITOR
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    let currentRule = 'transfer_cap';
+    const ruleTemplates = {
+      transfer: `RULE new_transfer_rule
+  DESCRIPTION "Transfer limit rule"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+
+REQUIRE
+  state.balance >= action.amount
+  && action.amount > 0
+
+EFFECT
+  state.balance -= action.amount`,
+      rate: `RULE rate_limit
+  DESCRIPTION "Limit transfers per hour"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+
+REQUIRE
+  state.transfersThisHour < 10
+  && action.amount <= 1000
+
+EFFECT
+  state.transfersThisHour += 1`,
+      kyc: `RULE kyc_check
+  DESCRIPTION "Require KYC for large transfers"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+  && action.amount > 1000
+
+REQUIRE
+  state.kycVerified == true
+
+EFFECT
+  // No state change needed`,
+      cooldown: `RULE cooldown_period
+  DESCRIPTION "Minimum time between transfers"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+
+REQUIRE
+  action.timestamp - state.lastTransfer >= 60
+
+EFFECT
+  state.lastTransfer = action.timestamp`,
+      whitelist: `RULE whitelist_only
+  DESCRIPTION "Allow only whitelisted recipients"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+
+REQUIRE
+  state.whitelist.includes(action.to)
+
+EFFECT
+  // Transfer proceeds`,
+      multisig: `RULE multisig
+  DESCRIPTION "Require multiple signatures"
+  APPLIES_TO transfer
+
+WHEN
+  action.type == "transfer"
+  && action.amount > 10000
+
+REQUIRE
+  action.signatures.length >= 2
+  && action.signatures.every(s => state.signers.includes(s))
+
+EFFECT
+  // Transfer proceeds`
+    };
+
+    function loadRule(ruleName) {
+      currentRule = ruleName;
+      document.querySelectorAll('.rule-list-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.rule === ruleName);
+      });
+      document.getElementById('ruleNameInput').value = ruleName;
+      // In real app, load from storage
+    }
+
+    function newRule() {
+      const name = prompt('Enter rule name:');
+      if (name) {
+        currentRule = name;
+        document.getElementById('ruleNameInput').value = name;
+        insertTemplate('transfer');
+      }
+    }
+
+    function insertTemplate(type) {
+      const textarea = document.getElementById('rulesTextarea');
+      if (textarea && ruleTemplates[type]) {
+        textarea.value = ruleTemplates[type];
+        onRulesInput();
+      }
+      hideTemplates();
+    }
+
+    function toggleTemplates() {
+      const menu = document.getElementById('templateMenu');
+      menu.classList.toggle('open');
+    }
+
+    function hideTemplates() {
+      document.getElementById('templateMenu')?.classList.remove('open');
+    }
+
+    function validateRule() {
+      const textarea = document.getElementById('rulesTextarea');
+      const panel = document.getElementById('validationPanel');
+
+      // Simple validation demo
+      const errors = [];
+      const text = textarea.value;
+
+      if (!text.includes('RULE')) {
+        errors.push({ line: 1, msg: 'Missing RULE declaration' });
+      }
+      if (!text.includes('REQUIRE')) {
+        errors.push({ line: 1, msg: 'Missing REQUIRE block' });
+      }
+
+      // Check for typos in common properties
+      const typoCheck = ['balancee', 'ammount', 'tranfer'];
+      typoCheck.forEach(typo => {
+        if (text.includes(typo)) {
+          const line = text.substring(0, text.indexOf(typo)).split('\n').length;
+          errors.push({ line, msg: `Possible typo: "${typo}"` });
+        }
+      });
+
+      if (errors.length > 0) {
+        panel.style.display = 'block';
+        // Update panel content
+      } else {
+        panel.style.display = 'none';
+        alert('✓ Rule syntax is valid!');
+      }
+    }
+
+    function deployRule() {
+      if (confirm(`Deploy rule "${currentRule}" to the network?`)) {
+        alert('Rule deployed successfully!\n\nIt will be active on the next attestation cycle.');
+      }
+    }
+
+    function insertKeyword(kw) {
+      const textarea = document.getElementById('rulesTextarea');
+      const start = textarea.selectionStart;
+      const before = textarea.value.substring(0, start);
+      const after = textarea.value.substring(textarea.selectionEnd);
+
+      textarea.value = before + kw + '\n  ' + after;
+      textarea.selectionStart = textarea.selectionEnd = start + kw.length + 3;
+      textarea.focus();
+      onRulesInput();
+    }
+
+    function onRulesInput() {
+      updateLineNumbers();
+      updateSyntaxHighlight();
+    }
+
+    function updateLineNumbers() {
+      const textarea = document.getElementById('rulesTextarea');
+      const lineNumbers = document.getElementById('lineNumbers');
+      if (!textarea || !lineNumbers) return;
+
+      const lines = textarea.value.split('\n').length;
+      lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+    }
+
+    function updateSyntaxHighlight() {
+      const textarea = document.getElementById('rulesTextarea');
+      const highlight = document.getElementById('syntaxHighlight');
+      if (!textarea || !highlight) return;
+
+      let html = textarea.value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        // RULES keywords
+        .replace(/\b(RULE|WHEN|REQUIRE|EFFECT|APPLIES_TO|DESCRIPTION)\b/g, '<span class="rule-kw">$1</span>')
+        // JS keywords
+        .replace(/\b(true|false|null|undefined|const|let|var|if|else|return)\b/g, '<span class="keyword">$1</span>')
+        // Strings
+        .replace(/("[^"]*")/g, '<span class="string">$1</span>')
+        // Comments
+        .replace(/(\/\/.*$)/gm, '<span class="comment">$1</span>')
+        .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="comment">$1</span>')
+        // Numbers
+        .replace(/\b(\d+\.?\d*)\b/g, '<span class="number">$1</span>')
+        // Operators
+        .replace(/([&|=<>!+-/*%]+)/g, '<span class="operator">$1</span>')
+        // Properties
+        .replace(/\b(state|action|recipient)\./g, '<span class="property">$1</span>.');
+
+      highlight.innerHTML = html;
+    }
+
+    function onRulesKeydown(e) {
+      const textarea = e.target;
+
+      // Tab inserts spaces
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = textarea.selectionStart;
+        textarea.value = textarea.value.substring(0, start) + '  ' + textarea.value.substring(textarea.selectionEnd);
+        textarea.selectionStart = textarea.selectionEnd = start + 2;
+        onRulesInput();
+      }
+
+      // Auto-indent on Enter
+      if (e.key === 'Enter') {
+        const start = textarea.selectionStart;
+        const beforeCursor = textarea.value.substring(0, start);
+        const currentLine = beforeCursor.split('\n').pop();
+        const indent = currentLine.match(/^\s*/)[0];
+
+        // Extra indent after WHEN/REQUIRE/EFFECT
+        const extraIndent = /\b(WHEN|REQUIRE|EFFECT)\s*$/.test(currentLine.trim()) ? '  ' : '';
+
+        e.preventDefault();
+        textarea.value = beforeCursor + '\n' + indent + extraIndent + textarea.value.substring(textarea.selectionEnd);
+        textarea.selectionStart = textarea.selectionEnd = start + 1 + indent.length + extraIndent.length;
+        onRulesInput();
+      }
+    }
+
+    function hideAutocomplete() {
+      document.getElementById('autocompletePopup')?.classList.remove('visible');
+    }
+
+    function toggleTestPanel() {
+      const body = document.getElementById('testBody');
+      const toggle = document.getElementById('testToggle');
+      body.classList.toggle('collapsed');
+      toggle.classList.toggle('open');
+    }
+
+    function toggleSafeScriptRef() {
+      const body = document.getElementById('ssRefBody');
+      const toggle = document.getElementById('ssRefToggle');
+      const isOpen = body.style.display !== 'none';
+      body.style.display = isOpen ? 'none' : 'block';
+      toggle.classList.toggle('open', !isOpen);
+    }
+
+    function stepThrough() {
+      alert('Step-through debugging coming soon!\n\nWill pause at each expression and show intermediate values.');
+    }
+
+    function gotoLine(line) {
+      const textarea = document.getElementById('rulesTextarea');
+      const lines = textarea.value.split('\n');
+      let pos = 0;
+      for (let i = 0; i < line - 1 && i < lines.length; i++) {
+        pos += lines[i].length + 1;
+      }
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = pos;
+    }
+
+    // Initialize RULES editor
+    setTimeout(() => {
+      updateLineNumbers();
+      updateSyntaxHighlight();
+    }, 100);
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // EPOCH COUNTDOWN
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    function updateCountdown() {
+      const secondsEl = document.getElementById('seconds');
+      if (!secondsEl) return;
+      let seconds = parseInt(secondsEl.textContent);
+
+      seconds--;
+      if (seconds < 0) seconds = 59;
+
+      secondsEl.textContent = seconds.toString().padStart(2, '0');
+    }
+
+    setInterval(updateCountdown, 1000);
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // INTERACTIVE NETWORK GRAPH (SVG)
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    let graphData = {
+      nodes: [
+        { id: 'act_7x8k2m', weight: 10000, status: 'green', swarm: 'swarm_7a3b2c', watchers: 10, attestations: 847 },
+        { id: 'act_9p3n1q', weight: 5000, status: 'yellow', swarm: 'swarm_2b4c6d', watchers: 8, attestations: 523 },
+        { id: 'act_2m5k8j', weight: 25000, status: 'green', swarm: 'swarm_1a2b3c', watchers: 12, attestations: 1247 },
+        { id: 'act_4k9m2p', weight: 2500, status: 'green', swarm: 'swarm_7a3b2c', watchers: 10, attestations: 312 },
+        { id: 'act_8x2n5q', weight: 750, status: 'red', swarm: 'swarm_2b4c6d', watchers: 8, attestations: 89 },
+        { id: 'act_3p7r2s', weight: 8000, status: 'green', swarm: 'swarm_1a2b3c', watchers: 12, attestations: 672 },
+      ],
+      edges: [
+        { source: 'act_7x8k2m', target: 'act_9p3n1q', coin: '❖ Intercoin X', limit: '1,000/hour', used: 350, rule: 'transfer_cap' },
+        { source: 'act_2m5k8j', target: 'act_7x8k2m', coin: 'CommunityCoin', limit: '500/day', used: 390, rule: 'rate_limit' },
+        { source: 'act_9p3n1q', target: 'act_4k9m2p', coin: '❖ Intercoin X', limit: '200/hour', used: 45, rule: 'transfer_cap' },
+        { source: 'act_4k9m2p', target: 'act_8x2n5q', coin: '❖ Intercoin X', limit: '100/hour', used: 100, rule: 'kyc_required' },
+        { source: 'act_3p7r2s', target: 'act_2m5k8j', coin: '❖ Intercoin X', limit: '2,000/day', used: 800, rule: 'rate_limit' },
+        { source: 'act_7x8k2m', target: 'act_3p7r2s', coin: 'CommunityCoin', limit: '300/hour', used: 120, rule: 'whitelist_only' },
+      ]
+    };
+
+    let graphZoomLevel = 1;
+    let selectedNode = null;
+    let simulation = null;
+
+    function initGraph() {
+      const svg = document.getElementById('networkSvg');
+      if (!svg) return;
+
+      const wrapper = document.getElementById('graphWrapper');
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+
+      // Clear existing
+      svg.innerHTML = '';
+
+      // Create defs for arrow markers
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      defs.innerHTML = `
+        <marker id="arrowhead" viewBox="0 -5 10 10" refX="20" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#3a3a4a"/>
+        </marker>
+        <marker id="arrowhead-active" viewBox="0 -5 10 10" refX="20" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,-5L10,0L0,5" fill="#6366f1"/>
+        </marker>
+      `;
+      svg.appendChild(defs);
+
+      // Create groups
+      const linksGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      linksGroup.setAttribute('class', 'links');
+      svg.appendChild(linksGroup);
+
+      const nodesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      nodesGroup.setAttribute('class', 'nodes');
+      svg.appendChild(nodesGroup);
+
+      // Simple force simulation (no D3 required)
+      const nodes = graphData.nodes.map((n, i) => ({
+        ...n,
+        x: width/2 + Math.cos(i * Math.PI * 2 / graphData.nodes.length) * 150,
+        y: height/2 + Math.sin(i * Math.PI * 2 / graphData.nodes.length) * 150,
+        vx: 0, vy: 0
+      }));
+
+      const edges = graphData.edges.map(e => ({
+        ...e,
+        sourceNode: nodes.find(n => n.id === e.source),
+        targetNode: nodes.find(n => n.id === e.target)
+      }));
+
+      // Draw edges
+      edges.forEach(edge => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('class', 'link');
+        line.setAttribute('x1', edge.sourceNode.x);
+        line.setAttribute('y1', edge.sourceNode.y);
+        line.setAttribute('x2', edge.targetNode.x);
+        line.setAttribute('y2', edge.targetNode.y);
+        line.setAttribute('marker-end', 'url(#arrowhead)');
+        line.setAttribute('data-source', edge.source);
+        line.setAttribute('data-target', edge.target);
+
+        // Edge hover
+        line.addEventListener('mouseenter', (e) => showEdgeTooltip(e, edge));
+        line.addEventListener('mouseleave', hideEdgeTooltip);
+        line.addEventListener('click', () => highlightEdge(edge));
+
+        linksGroup.appendChild(line);
+      });
+
+      // Draw nodes
+      nodes.forEach(node => {
+        const radius = Math.sqrt(node.weight) / 8 + 15;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', `node ${node.status}`);
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.setAttribute('data-id', node.id);
+
+        // Circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', radius);
+        g.appendChild(circle);
+
+        // Weight text inside
+        const weightText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        weightText.setAttribute('dy', '4');
+        weightText.setAttribute('font-size', '10');
+        weightText.setAttribute('fill', 'white');
+        weightText.textContent = '❖' + (node.weight >= 1000 ? Math.round(node.weight/1000) + 'k' : node.weight);
+        g.appendChild(weightText);
+
+        // Label below
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('dy', radius + 14);
+        label.textContent = node.id;
+        g.appendChild(label);
+
+        // Click handler
+        g.addEventListener('click', () => selectNode(node));
+
+        // Drag handlers (touch-friendly)
+        let isDragging = false;
+        let startX, startY;
+
+        const onStart = (e) => {
+          isDragging = true;
+          const point = e.touches ? e.touches[0] : e;
+          startX = point.clientX - node.x;
+          startY = point.clientY - node.y;
+          g.style.cursor = 'grabbing';
+        };
+
+        const onMove = (e) => {
+          if (!isDragging) return;
+          e.preventDefault();
+          const point = e.touches ? e.touches[0] : e;
+          node.x = point.clientX - startX;
+          node.y = point.clientY - startY;
+          g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+          updateEdges(node);
+        };
+
+        const onEnd = () => {
+          isDragging = false;
+          g.style.cursor = 'pointer';
+        };
+
+        g.addEventListener('mousedown', onStart);
+        g.addEventListener('touchstart', onStart, { passive: false });
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('touchmove', onMove, { passive: false });
+        document.addEventListener('mouseup', onEnd);
+        document.addEventListener('touchend', onEnd);
+
+        nodesGroup.appendChild(g);
+      });
+
+      // Run simple force simulation
+      runSimulation(nodes, edges, svg);
+    }
+
+    function runSimulation(nodes, edges, svg) {
+      let iterations = 50;
+
+      function tick() {
+        if (iterations <= 0) return;
+        iterations--;
+
+        // Repulsion between nodes
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[j].x - nodes[i].x;
+            const dy = nodes[j].y - nodes[i].y;
+            const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+            const force = 2000 / (dist * dist);
+
+            nodes[i].vx -= dx / dist * force;
+            nodes[i].vy -= dy / dist * force;
+            nodes[j].vx += dx / dist * force;
+            nodes[j].vy += dy / dist * force;
+          }
+        }
+
+        // Attraction along edges
+        edges.forEach(edge => {
+          const dx = edge.targetNode.x - edge.sourceNode.x;
+          const dy = edge.targetNode.y - edge.sourceNode.y;
+          const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+          const force = (dist - 100) * 0.01;
+
+          edge.sourceNode.vx += dx / dist * force;
+          edge.sourceNode.vy += dy / dist * force;
+          edge.targetNode.vx -= dx / dist * force;
+          edge.targetNode.vy -= dy / dist * force;
+        });
+
+        // Center gravity
+        const wrapper = document.getElementById('graphWrapper');
+        const cx = wrapper.clientWidth / 2;
+        const cy = wrapper.clientHeight / 2;
+
+        nodes.forEach(node => {
+          node.vx += (cx - node.x) * 0.001;
+          node.vy += (cy - node.y) * 0.001;
+
+          // Apply velocity with damping
+          node.x += node.vx * 0.5;
+          node.y += node.vy * 0.5;
+          node.vx *= 0.9;
+          node.vy *= 0.9;
+
+          // Keep in bounds
+          node.x = Math.max(50, Math.min(wrapper.clientWidth - 50, node.x));
+          node.y = Math.max(50, Math.min(wrapper.clientHeight - 50, node.y));
+        });
+
+        // Update positions
+        svg.querySelectorAll('.node').forEach(g => {
+          const node = nodes.find(n => n.id === g.dataset.id);
+          if (node) {
+            g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+          }
+        });
+
+        svg.querySelectorAll('.link').forEach(line => {
+          const source = nodes.find(n => n.id === line.dataset.source);
+          const target = nodes.find(n => n.id === line.dataset.target);
+          if (source && target) {
+            line.setAttribute('x1', source.x);
+            line.setAttribute('y1', source.y);
+            line.setAttribute('x2', target.x);
+            line.setAttribute('y2', target.y);
+          }
+        });
+
+        requestAnimationFrame(tick);
+      }
+
+      tick();
+    }
+
+    function updateEdges(node) {
+      const svg = document.getElementById('networkSvg');
+      svg.querySelectorAll('.link').forEach(line => {
+        if (line.dataset.source === node.id) {
+          line.setAttribute('x1', node.x);
+          line.setAttribute('y1', node.y);
+        }
+        if (line.dataset.target === node.id) {
+          line.setAttribute('x2', node.x);
+          line.setAttribute('y2', node.y);
+        }
+      });
+    }
+
+    function selectNode(node) {
+      selectedNode = node;
+
+      // Update visual
+      document.querySelectorAll('.node').forEach(g => {
+        g.classList.toggle('selected', g.dataset.id === node.id);
+      });
+
+      // Update detail panel
+      document.getElementById('detailNodeId').textContent = node.id;
+      document.getElementById('detailWeight').textContent = `❖ ${node.weight.toLocaleString()}`;
+      document.getElementById('detailSwarm').textContent = node.swarm;
+      document.getElementById('detailWatchers').textContent = `${node.watchers} active`;
+      document.getElementById('detailHash').textContent = '0x' + Math.random().toString(16).substr(2, 8) + '...';
+
+      const statusEl = document.getElementById('detailStatus');
+      statusEl.className = `status-badge ${node.status}`;
+      statusEl.innerHTML = `<span class="status-dot"></span> ${node.status.charAt(0).toUpperCase() + node.status.slice(1)}`;
+
+      // Show panel
+      document.getElementById('detailPanel').classList.add('open');
+    }
+
+    function closeDetailPanel() {
+      document.getElementById('detailPanel').classList.remove('open');
+      selectedNode = null;
+      document.querySelectorAll('.node').forEach(g => g.classList.remove('selected'));
+    }
+
+    function showEdgeTooltip(e, edge) {
+      const tooltip = document.getElementById('edgeTooltip');
+      document.getElementById('edgeFrom').textContent = edge.source;
+      document.getElementById('edgeTo').textContent = edge.target;
+      document.getElementById('edgeCoin').textContent = edge.coin;
+      document.getElementById('edgeLimit').textContent = edge.limit;
+
+      const max = parseInt(edge.limit.replace(/[^\d]/g, ''));
+      const pct = (edge.used / max) * 100;
+      document.getElementById('edgeUtilBar').style.width = pct + '%';
+      document.getElementById('edgeUtil').textContent = `${edge.used}/${max}`;
+      document.getElementById('edgeRule').textContent = edge.rule;
+
+      tooltip.style.left = e.clientX + 10 + 'px';
+      tooltip.style.top = e.clientY + 10 + 'px';
+      tooltip.classList.add('visible');
+    }
+
+    function hideEdgeTooltip() {
+      document.getElementById('edgeTooltip').classList.remove('visible');
+    }
+
+    function highlightEdge(edge) {
+      document.querySelectorAll('.link').forEach(line => {
+        const isMatch = line.dataset.source === edge.source && line.dataset.target === edge.target;
+        line.classList.toggle('active', isMatch);
+        line.setAttribute('marker-end', isMatch ? 'url(#arrowhead-active)' : 'url(#arrowhead)');
+      });
+    }
+
+    function graphZoom(factor) {
+      graphZoomLevel *= factor;
+      graphZoomLevel = Math.max(0.5, Math.min(2, graphZoomLevel));
+
+      const svg = document.getElementById('networkSvg');
+      const wrapper = document.getElementById('graphWrapper');
+      const cx = wrapper.clientWidth / 2;
+      const cy = wrapper.clientHeight / 2;
+
+      svg.style.transform = `scale(${graphZoomLevel})`;
+      svg.style.transformOrigin = `${cx}px ${cy}px`;
+
+      document.getElementById('zoomLevel').textContent = Math.round(graphZoomLevel * 100) + '%';
+    }
+
+    function graphReset() {
+      graphZoomLevel = 1;
+      const svg = document.getElementById('networkSvg');
+      svg.style.transform = 'scale(1)';
+      document.getElementById('zoomLevel').textContent = '100%';
+      initGraph();
+    }
+
+    function selectActivity(id) {
+      const node = graphData.nodes.find(n => n.id === id);
+      if (node) {
+        selectNode(node);
+        // Switch to graph view
+        document.querySelectorAll('.view-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === 'graph');
+        });
+        document.getElementById('listView').style.display = 'none';
+        document.getElementById('graphWrapper').style.display = 'block';
+      }
+    }
+
+    function viewRule(ruleName) {
+      navigateTo('rules');
+      loadRule(ruleName);
+    }
+
+    function centerOnNode() {
+      if (!selectedNode) return;
+      const wrapper = document.getElementById('graphWrapper');
+      const cx = wrapper.clientWidth / 2;
+      const cy = wrapper.clientHeight / 2;
+
+      // Animate node to center (simplified)
+      selectedNode.x = cx;
+      selectedNode.y = cy;
+
+      const g = document.querySelector(`.node[data-id="${selectedNode.id}"]`);
+      g.setAttribute('transform', `translate(${cx}, ${cy})`);
+      updateEdges(selectedNode);
+    }
+
+    function showNeighbors() {
+      if (!selectedNode) return;
+
+      // Highlight connected nodes and edges
+      const connectedIds = new Set([selectedNode.id]);
+      graphData.edges.forEach(e => {
+        if (e.source === selectedNode.id) connectedIds.add(e.target);
+        if (e.target === selectedNode.id) connectedIds.add(e.source);
+      });
+
+      document.querySelectorAll('.node').forEach(g => {
+        g.style.opacity = connectedIds.has(g.dataset.id) ? '1' : '0.3';
+      });
+
+      document.querySelectorAll('.link').forEach(line => {
+        const connected = line.dataset.source === selectedNode.id || line.dataset.target === selectedNode.id;
+        line.style.opacity = connected ? '1' : '0.2';
+      });
+
+      // Reset after 3 seconds
+      setTimeout(() => {
+        document.querySelectorAll('.node, .link').forEach(el => el.style.opacity = '1');
+      }, 3000);
+    }
+
+    function viewActivity() {
+      if (selectedNode) {
+        alert(`Viewing full details for ${selectedNode.id}\n\n(Would open activity detail page)`);
+      }
+    }
+
+    // View toggle
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const view = btn.dataset.view;
+        document.getElementById('graphWrapper').style.display = view === 'graph' || view === 'flows' ? 'block' : 'none';
+        document.getElementById('listView').style.display = view === 'list' ? 'block' : 'none';
+
+        if (view === 'graph') {
+          setTimeout(initGraph, 100);
+        }
+
+        if (view === 'flows') {
+          // Animate flow particles
+          animateFlows();
+        }
+      });
+    });
+
+    function animateFlows() {
+      // Simple flow animation demo
+      const svg = document.getElementById('networkSvg');
+
+      graphData.edges.forEach(edge => {
+        const line = svg.querySelector(`.link[data-source="${edge.source}"][data-target="${edge.target}"]`);
+        if (!line) return;
+
+        // Create animated particle
+        const particle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        particle.setAttribute('class', 'flow-particle');
+        particle.setAttribute('r', '4');
+
+        const x1 = parseFloat(line.getAttribute('x1'));
+        const y1 = parseFloat(line.getAttribute('y1'));
+        const x2 = parseFloat(line.getAttribute('x2'));
+        const y2 = parseFloat(line.getAttribute('y2'));
+
+        let progress = 0;
+        function animate() {
+          progress += 0.02;
+          if (progress > 1) progress = 0;
+
+          const x = x1 + (x2 - x1) * progress;
+          const y = y1 + (y2 - y1) * progress;
+
+          particle.setAttribute('cx', x);
+          particle.setAttribute('cy', y);
+
+          requestAnimationFrame(animate);
+        }
+
+        svg.appendChild(particle);
+        animate();
+      });
+    }
+
+    // Initialize graph when explorer tab is shown
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        if (item.dataset.page === 'explorer') {
+          setTimeout(initGraph, 100);
+        }
+      });
+    });
+
+    // Filter handlers
+    document.getElementById('graphFilterStatus')?.addEventListener('change', (e) => {
+      const status = e.target.value;
+      document.querySelectorAll('.node').forEach(g => {
+        const node = graphData.nodes.find(n => n.id === g.dataset.id);
+        g.style.display = status === 'all' || node?.status === status ? 'block' : 'none';
+      });
+    });
+
+    document.getElementById('graphFilterSwarm')?.addEventListener('change', (e) => {
+      const swarm = e.target.value;
+      document.querySelectorAll('.node').forEach(g => {
+        const node = graphData.nodes.find(n => n.id === g.dataset.id);
+        g.style.display = swarm === 'all' || node?.swarm === swarm ? 'block' : 'none';
+      });
+    });
+
+    document.getElementById('graphSearch')?.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      document.querySelectorAll('.node').forEach(g => {
+        const matches = g.dataset.id.toLowerCase().includes(query);
+        g.style.opacity = query === '' || matches ? '1' : '0.2';
+      });
+    });
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // TABS WITHIN PAGES
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const parent = tab.closest('.tabs');
+        parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // RESIZE HANDLER
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        document.getElementById('sidebar').classList.remove('open');
+        document.querySelector('.overlay').classList.remove('visible');
+      }
+
+      if (currentPage === 'explorer') {
+        initGraph();
+      }
+    });
+  </script>
+</body>
+</html>

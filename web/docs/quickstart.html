@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Get started with Intercloud - deploy your first activity in minutes">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Quickstart - Intercloud">
+  <meta property="og:description" content="Deploy your first Intercloud activity in minutes">
+  <meta property="og:type" content="article">
+  <title>Quickstart | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.1);
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899;
+        --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    h3 { font-size: 17px; margin: 24px 0 12px; }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    .step { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 24px 0; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: var(--accent); color: white; border-radius: 50%; font-weight: 600; font-size: 14px; margin-right: 12px; }
+    .step-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    pre { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 12px 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+    .callout { background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+    .callout-title { font-weight: 600; margin-bottom: 8px; }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link active">Quickstart</a>
+      <a href="activities.html" class="nav-link">Activities</a>
+      <a href="waves.html" class="nav-link">Waves</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+      <a href="safebux-fees.html" class="nav-link">Fees</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>Quickstart</h1>
+    <p>Get your first Intercloud activity running in minutes. This guide walks through the essential concepts and gets you to a working deployment.</p>
+
+    <div class="callout">
+      <div class="callout-title">Prerequisites</div>
+      <p>You'll need: an Intercoin Wallet with some Safebux for fees, and a modern browser.</p>
+    </div>
+
+    <h2>Core Concepts</h2>
+    <p>Before diving in, understand three things:</p>
+    <ul style="margin-left: 24px; color: var(--text-secondary);">
+      <li><strong>Activity</strong> — A stateful entity with rules governing state transitions (InterActions)</li>
+      <li><strong>Swarm</strong> — A group of ~35 watchers who observe and attest to your activity</li>
+      <li><strong>Rail</strong> — A template defining how your activity connects to other systems</li>
+    </ul>
+
+    <h2>Steps</h2>
+
+    <div class="step">
+      <div class="step-title"><span class="step-num">1</span>Connect Your Wallet</div>
+      <p>Open the <a href="console.html#wallet" style="color: var(--accent);">Console</a> and connect your Intercoin Wallet. The wallet holds your Safebux for fees and your cryptographic keys for signing.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="step-num">2</span>Create an Activity</div>
+      <p>Go to the Activities tab. Click "New Activity" and choose a rail template, or start from scratch with custom rules.</p>
+<pre>{
+  "name": "my-first-activity",
+  "rail": "basic-ledger",
+  "initial_state": { "balance": 0 }
+}</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="step-num">3</span>Stake for Security</div>
+      <p>Stake proportional to the security level you need. The VRF assigns a watcher swarm sized to √(stake). More stake = larger swarm = higher security.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="step-num">4</span>Submit InterActions</div>
+      <p>Your activity is live. Submit InterActions (state transitions) through the console or API. Each InterAction is attested by your swarm and achieves finality in seconds.</p>
+<pre>POST /api/interact
+{
+  "activity": "my-first-activity",
+  "action": "credit",
+  "params": { "amount": 100 }
+}</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><span class="step-num">5</span>Monitor</div>
+      <p>Use the <a href="console.html#explorer" style="color: var(--accent);">Explorer</a> to visualize your activity's state, swarm health, and InterAction history.</p>
+    </div>
+
+    <h2>Next Steps</h2>
+    <ul style="margin-left: 24px; color: var(--text-secondary);">
+      <li><a href="activities.html" style="color: var(--accent);">Activities</a> — Deep dive into activity creation and rules</li>
+      <li><a href="console.html#rules-tab" style="color: var(--accent);">Rules</a> — Write custom SafeScript rules</li>
+      <li><a href="api.html" style="color: var(--accent);">API Reference</a> — Full API documentation</li>
+      <li><a href="design-decisions.html" style="color: var(--accent);">Design Decisions</a> — Understand why Intercloud works this way</li>
+    </ul>
+  </main>
+</body>
+</html>

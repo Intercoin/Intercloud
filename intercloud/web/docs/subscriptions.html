@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Subscriptions - Cross-activity dependencies and notifications">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Subscriptions - Intercloud">
+  <meta property="og:description" content="How activities subscribe to and depend on each other">
+  <meta property="og:type" content="article">
+  <title>Subscriptions | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a24; --bg-hover: #22222e;
+      --text-primary: #e8e8ed; --text-secondary: #9898a8; --text-muted: #68687a; --border: #2a2a3a;
+      --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.15);
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899; --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    ul { margin: 0 0 16px 24px; color: var(--text-secondary); }
+    li { margin-bottom: 8px; }
+    pre { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 16px 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link">Quickstart</a>
+      <a href="activities.html" class="nav-link">Activities</a>
+      <a href="subscriptions.html" class="nav-link active">Subscriptions</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>Subscriptions</h1>
+    <p>Subscriptions let activities depend on each other. When Activity A subscribes to Activity B, A receives notifications when B's state changes.</p>
+
+    <h2 id="use-cases">Use Cases</h2>
+    <ul>
+      <li><strong>Atomic swaps</strong> — Two activities that must update together</li>
+      <li><strong>Escrow</strong> — Release funds when a condition in another activity is met</li>
+      <li><strong>Oracles</strong> — Activities that consume external data feeds</li>
+      <li><strong>Composed services</strong> — Microservice-style activity chains</li>
+    </ul>
+
+    <h2 id="creating">Creating a Subscription</h2>
+<pre>{
+  "activity_id": "0xsubscriber...",
+  "subscribe_to": "0xpublisher...",
+  "filter": {
+    "actions": ["price_update", "settlement"],
+    "conditions": "params.amount > 1000"
+  }
+}</pre>
+
+    <p>The filter specifies which InterActions trigger notifications. Without a filter, all state changes notify.</p>
+
+    <h2 id="notifications">Receiving Notifications</h2>
+    <p>When the publisher activity has a matching InterAction finalized, the subscriber receives a subscription wave:</p>
+<pre>{
+  "type": "subscription_notification",
+  "publisher": "0xpublisher...",
+  "action": "price_update",
+  "state_hash": "0xabc...",
+  "proof": { ... }
+}</pre>
+
+    <p>The subscriber's rules can reference this notification:</p>
+<pre>WHEN action == "execute_trade"
+REQUIRE subscription("0xpublisher...").state.price > 100
+EFFECT state.executed = true</pre>
+
+    <h2 id="security">Security</h2>
+    <p>Subscriptions inherit the security of both activities:</p>
+    <ul>
+      <li>Publisher's swarm attests to the state being notified</li>
+      <li>Subscriber's swarm validates the notification proof</li>
+      <li>Cross-swarm verification prevents spoofed notifications</li>
+    </ul>
+
+    <h2 id="fees">Fees</h2>
+    <p>Subscriptions have a small Safebux fee per notification, paid by the subscriber. This prevents spam.</p>
+  </main>
+</body>
+</html>

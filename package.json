@@ -1,0 +1,40 @@
+{
+  "name": "@anthropic/intercloud",
+  "version": "0.1.0",
+  "description": "Push-based post-blockchain Layer 1 with chilling-effect consensus",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./hash": "./src/Hash.js",
+    "./action": "./src/Action.js",
+    "./activity": "./src/Activity.js",
+    "./rules": "./src/Rules.js",
+    "./runtime": "./src/Runtime.js",
+    "./policy": "./src/Policy.js",
+    "./cloud": "./src/Cloud.js",
+    "./watcher": "./src/Watcher.js",
+    "./storage": "./src/Storage.js",
+    "./capability": "./src/Capability.js"
+  },
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch"
+  },
+  "keywords": [
+    "blockchain",
+    "consensus",
+    "distributed",
+    "ipld",
+    "streams"
+  ],
+  "author": "Gregory Magarshak",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1"
+  }
+}

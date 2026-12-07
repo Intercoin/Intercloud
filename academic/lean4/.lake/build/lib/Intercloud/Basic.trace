@@ -1,0 +1,7 @@
+{"log":
+ [{"message":
+   ".> LEAN_PATH=././.lake/build/lib LD_LIBRARY_PATH= /opt/lean4/lean-4.12.0-linux/bin/lean ././././Intercloud/Basic.lean -R ./././. -o ././.lake/build/lib/Intercloud/Basic.olean -i ././.lake/build/lib/Intercloud/Basic.ilean -c ././.lake/build/ir/Intercloud/Basic.c --json",
+   "level": "trace"},
+  {"message": "././././Intercloud/Basic.lean:355:8: declaration uses 'sorry'",
+   "level": "warning"}],
+ "depHash": "12678978521424608908"}

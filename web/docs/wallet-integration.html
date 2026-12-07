@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intercoin Wallet Integration — ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --sidebar-width: 280px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f0f0f5;
+        --bg-hover: #e8e8f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #555566;
+        --text-muted: #888899;
+        --border: #e0e0e8;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    .sidebar-header {
+      padding: 0 24px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .logo-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo { font-size: 28px; }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .toc-section {
+      padding: 0 16px;
+      margin-bottom: 20px;
+    }
+
+    .toc-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px;
+      margin-bottom: 4px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 8px 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toc-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .toc-link.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      max-width: 900px;
+      padding: 40px 60px;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 48px 0 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 32px 0 12px;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    ul, ol {
+      margin: 16px 0;
+      padding-left: 24px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb a {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--accent);
+    }
+
+    .callout {
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 4px solid;
+    }
+
+    .callout-info {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .callout-warning {
+      background: rgba(234, 179, 8, 0.1);
+      border-color: var(--yellow);
+    }
+
+    .callout-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .arch-diagram {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin: 24px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 16px 0;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease;
+    }
+
+    .repo-link:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    .repo-icon {
+      font-size: 20px;
+    }
+
+    .repo-name {
+      font-weight: 600;
+    }
+
+    .repo-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hamburger {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+        z-index: 100;
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.visible {
+        display: block;
+      }
+
+      .mobile-header {
+        display: flex;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 80px 20px 40px;
+      }
+
+      h1 { font-size: 28px; }
+      h2 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mobile-header">
+    <a href="index.html" class="logo-link">
+      <span class="logo">⛅️</span>
+      <span class="brand">Intercloud</span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  </header>
+
+  <div class="overlay" onclick="toggleSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link">
+        <span class="logo">⛅️</span>
+        <span class="brand">Intercloud Docs</span>
+      </a>
+    </div>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Integration</div>
+      <a href="#overview" class="toc-link active">Overview</a>
+      <a href="#architecture" class="toc-link">Architecture</a>
+      <a href="#wallet-plugin" class="toc-link">Wallet Plugin</a>
+      <a href="#console-tab" class="toc-link">Console Tab</a>
+      <a href="#api" class="toc-link">API</a>
+      <a href="#security" class="toc-link">Security</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Related</div>
+      <a href="console.html#wallet" class="toc-link">Console → Wallet</a>
+      <a href="design-decisions.html#economics" class="toc-link">Power-of-2 Coins</a>
+      <a href="design-decisions.html#crypto" class="toc-link">Cryptography</a>
+      <a href="design-decisions.html#finality" class="toc-link">Finality</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="index.html">Docs</a>
+      <span>/</span>
+      <a href="console.html">Console</a>
+      <span>/</span>
+      <span>Wallet Integration</span>
+    </div>
+
+    <h1>Intercoin Wallet Integration</h1>
+    <p class="subtitle">How the Intercoin Wallet plugin connects to the Intercloud Console</p>
+
+    <section id="overview">
+      <h2>Overview</h2>
+
+      <p>The <strong>Intercoin Wallet</strong> and the <strong>Intercloud Console</strong> are separate components that work together:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>What It Is</th>
+            <th>What It Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Intercoin Wallet</strong></td>
+            <td>Qbix plugin (separate GitHub repo)</td>
+            <td>Key management, signing, storage, OCP auth</td>
+          </tr>
+          <tr>
+            <td><strong>Console Wallet Tab</strong></td>
+            <td>Web UI in Intercloud Console</td>
+            <td>Display balance, transactions, actions</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>Think of it this way: the <strong>Wallet plugin</strong> is like the vault. The <strong>Console Wallet Tab</strong> is like the bank teller window. You interact with the teller; the teller accesses the vault.</p>
+
+      <a href="https://github.com/intercoin/wallet" class="repo-link" target="_blank">
+        <span class="repo-icon">📦</span>
+        <div>
+          <div class="repo-name">intercoin/wallet</div>
+          <div class="repo-desc">Qbix plugin for Intercoin key management</div>
+        </div>
+      </a>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+
+      <div class="arch-diagram">┌─────────────────────────────────────────────────────────────────┐
+│                     USER'S BROWSER                               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌────────────────────────────────────────────────────────────┐ │
+│  │               INTERCLOUD CONSOLE (web/console.html)         │ │
+│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │ │
+│  │  │  Wallet  │ │  Watcher │ │  Explorer│ │  RULES   │  ...  │ │
+│  │  │   Tab    │ │   Tab    │ │   Tab    │ │   Tab    │       │ │
+│  │  └────┬─────┘ └──────────┘ └──────────┘ └──────────┘       │ │
+│  │       │                                                     │ │
+│  │       │ Q.Wallet.balance()                                  │ │
+│  │       │ Q.Wallet.send()                                     │ │
+│  │       │ Q.Wallet.sign()                                     │ │
+│  │       ▼                                                     │ │
+│  │  ┌────────────────────────────────────────────────────────┐ │ │
+│  │  │            INTERCOIN WALLET (Qbix Plugin)               │ │ │
+│  │  │  ┌───────────┐ ┌───────────┐ ┌───────────┐             │ │ │
+│  │  │  │   Keys    │ │  Signer   │ │  Storage  │             │ │ │
+│  │  │  │ SPHINCS+  │ │           │ │  IndexedDB│             │ │ │
+│  │  │  │  ES256    │ │           │ │  + Qbix   │             │ │ │
+│  │  │  └───────────┘ └─────┬─────┘ └───────────┘             │ │ │
+│  │  │                      │                                  │ │ │
+│  │  │                      │ OCP Authorization                │ │ │
+│  │  │                      ▼                                  │ │ │
+│  │  │               ┌─────────────┐                           │ │ │
+│  │  │               │   Multi-    │                           │ │ │
+│  │  │               │   Device    │                           │ │ │
+│  │  │               │    Sync     │                           │ │ │
+│  │  │               └─────────────┘                           │ │ │
+│  │  └────────────────────────────────────────────────────────┘ │ │
+│  └────────────────────────────────────────────────────────────┘ │
+│                              │                                   │
+└──────────────────────────────┼───────────────────────────────────┘
+                               │
+                               │ Signed transactions
+                               ▼
+                    ┌─────────────────────┐
+                    │  INTERCLOUD NETWORK │
+                    │    (Watchers,       │
+                    │     Swarms,         │
+                    │     Attestations)   │
+                    └─────────────────────┘</div>
+    </section>
+
+    <section id="wallet-plugin">
+      <h2>Intercoin Wallet Plugin</h2>
+
+      <p>The wallet plugin is a Qbix component that handles all cryptographic operations. It never exposes private keys to the console or network.</p>
+
+      <h3>Responsibilities</h3>
+      <ul>
+        <li><strong>Key Generation</strong> — Creates SPHINCS+-SHA2-128s or ES256 keypairs</li>
+        <li><strong>Secure Storage</strong> — Encrypted keys in IndexedDB + Qbix backend</li>
+        <li><strong>Transaction Signing</strong> — Signs actions without exposing keys</li>
+        <li><strong>Attestation Signing</strong> — Signs watcher attestations</li>
+        <li><strong>OCP Authorization</strong> — Origin-Credential-Permission flows</li>
+        <li><strong>Multi-Device Sync</strong> — Same wallet across devices</li>
+      </ul>
+
+      <h3>Key Types</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Format</th>
+            <th>Quantum-Safe</th>
+            <th>Sig Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SPHINCS+-SHA2-128s</strong></td>
+            <td>Hash-based</td>
+            <td>✅ Yes</td>
+            <td>~7 KB</td>
+          </tr>
+          <tr>
+            <td><strong>ES256 (P-256)</strong></td>
+            <td>ECDSA</td>
+            <td>❌ No</td>
+            <td>64 bytes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">No ML-DSA/Dilithium</div>
+        <p>Lattice-based schemes are intentionally excluded. Only hash-based post-quantum crypto (SPHINCS+) is supported to avoid potential vulnerabilities in lattice assumptions.</p>
+      </div>
+
+      <h3>Plugin API</h3>
+      <pre><code>// Initialize wallet
+await Q.Wallet.init();
+
+// Get public address
+const address = await Q.Wallet.address();
+
+// Get balance (from network)
+const balance = await Q.Wallet.balance();
+
+// Sign a message (never exposes key)
+const signature = await Q.Wallet.sign(message);
+
+// Send transaction
+const result = await Q.Wallet.send({
+  to: 'inter1abc...',
+  amount: 100,
+  memo: 'Payment for services'
+});
+
+// Watch for confirmations
+result.on('yellow', () => console.log('Pending...'));
+result.on('green', () => console.log('Confirmed!'));
+result.on('red', () => console.log('Swarm issue, wait for shuffle'));</code></pre>
+    </section>
+
+    <section id="console-tab">
+      <h2>Console Wallet Tab</h2>
+
+      <p>The <a href="console.html#wallet">Wallet Tab</a> in the Intercloud Console provides the user interface for wallet operations. It calls the wallet plugin's API but never accesses keys directly.</p>
+
+      <h3>What the Tab Shows</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>Data Source</th>
+            <th>Update Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Balance</strong></td>
+            <td>Network query via plugin</td>
+            <td>Real-time (WebSocket)</td>
+          </tr>
+          <tr>
+            <td><strong>Coin Breakdown</strong></td>
+            <td>Network query via plugin</td>
+            <td>Real-time</td>
+          </tr>
+          <tr>
+            <td><strong>Transaction History</strong></td>
+            <td>Network + local cache</td>
+            <td>On activity change</td>
+          </tr>
+          <tr>
+            <td><strong>Finality Status</strong></td>
+            <td>Network subscription</td>
+            <td>Real-time</td>
+          </tr>
+          <tr>
+            <td><strong>Pending Endorsements</strong></td>
+            <td>Network subscription</td>
+            <td>Real-time</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>User Actions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Console UI</th>
+            <th>Plugin Call</th>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Send</strong></td>
+            <td>Form: recipient, amount, memo</td>
+            <td><code>Q.Wallet.send()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Receive</strong></td>
+            <td>Display address + QR</td>
+            <td><code>Q.Wallet.address()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Swap</strong></td>
+            <td>Coin denomination picker</td>
+            <td><code>Q.Wallet.swap()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Endorse</strong></td>
+            <td>Confirm Yellow → Green</td>
+            <td><code>Q.Wallet.endorse()</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <h2>API Reference</h2>
+
+      <h3>Q.Wallet.init(options)</h3>
+      <p>Initialize the wallet plugin.</p>
+      <pre><code>await Q.Wallet.init({
+  format: 'SPHINCS+-SHA2-128s',  // or 'ES256'
+  network: 'mainnet',            // or 'testnet'
+  rpcEndpoint: 'wss://rpc.intercloud.network'
+});</code></pre>
+
+      <h3>Q.Wallet.address()</h3>
+      <p>Get the user's public address.</p>
+      <pre><code>const address = await Q.Wallet.address();
+// 'inter1a2b3c4d5e6f...'</code></pre>
+
+      <h3>Q.Wallet.balance()</h3>
+      <p>Get current ❖ balance and coin breakdown.</p>
+      <pre><code>const balance = await Q.Wallet.balance();
+// {
+//   total: 1000,
+//   coins: {
+//     1: 0,     // 2^0 = 1
+//     2: 0,     // 2^1 = 2
+//     4: 1,     // 2^2 = 4
+//     8: 2,     // 2^3 = 8  → 16
+//     ...
+//     512: 1,   // 2^9 = 512
+//     // etc.
+//   }
+// }</code></pre>
+
+      <h3>Q.Wallet.send(tx)</h3>
+      <p>Create and sign a transaction.</p>
+      <pre><code>const result = await Q.Wallet.send({
+  to: 'inter1recipient...',
+  amount: 100,
+  memo: 'Optional memo'
+});
+
+// Returns a transaction tracker
+result.txId;      // Transaction ID
+result.status;    // 'yellow' | 'green' | 'red'
+result.on('green', callback);  // Event listeners</code></pre>
+
+      <h3>Q.Wallet.sign(message)</h3>
+      <p>Sign arbitrary data (for attestations, etc.).</p>
+      <pre><code>const signature = await Q.Wallet.sign(message);
+// {
+//   algorithm: 'SPHINCS+-SHA2-128s',
+//   publicKey: '...',
+//   signature: '...'
+// }</code></pre>
+
+      <h3>Q.Wallet.swap(denominations)</h3>
+      <p>Exchange coins for different denominations (same total value).</p>
+      <pre><code>await Q.Wallet.swap({
+  give: { 512: 1 },           // Give one 512-coin
+  receive: { 256: 2 }         // Receive two 256-coins
+});</code></pre>
+
+      <h3>Q.Wallet.endorse(txId)</h3>
+      <p>Endorse a Yellow transaction to push it toward Green.</p>
+      <pre><code>await Q.Wallet.endorse(txId);</code></pre>
+    </section>
+
+    <section id="security">
+      <h2>Security Model</h2>
+
+      <h3>Key Isolation</h3>
+      <p>Private keys <strong>never leave</strong> the wallet plugin:</p>
+      <ul>
+        <li>Console cannot access keys</li>
+        <li>Network never sees keys</li>
+        <li>Only signed outputs leave the plugin</li>
+      </ul>
+
+      <h3>OCP Authorization</h3>
+      <p>The wallet uses OCP (Origin-Credential-Permission) flows:</p>
+      <ol>
+        <li><strong>Origin</strong> — Console's origin must be whitelisted</li>
+        <li><strong>Credential</strong> — User authenticates to Qbix</li>
+        <li><strong>Permission</strong> — User approves each transaction</li>
+      </ol>
+
+      <h3>Multi-Device Sync</h3>
+      <p>Keys sync across devices via Qbix's encrypted cloud sync. The sync payload is encrypted client-side; Qbix servers never see plaintext keys.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">Recovery</div>
+        <p>Key recovery is handled by Qbix's standard recovery flows (social recovery, hardware backup, etc.). See Qbix documentation for details.</p>
+      </div>
+
+      <h3>Transaction Flow</h3>
+      <ol>
+        <li>Console constructs unsigned transaction</li>
+        <li>Console calls <code>Q.Wallet.send()</code></li>
+        <li>Plugin validates transaction</li>
+        <li>Plugin signs with private key</li>
+        <li>Plugin broadcasts signed transaction</li>
+        <li>Network watchers attest</li>
+        <li>Console receives finality updates</li>
+      </ol>
+
+      <p>At no point does the console see the private key or even the raw signature bytes until after broadcast.</p>
+    </section>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.querySelector('.overlay').classList.toggle('visible');
+    }
+  </script>
+</body>
+</html>

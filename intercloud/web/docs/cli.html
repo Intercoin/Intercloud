@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud CLI - Command-line tools for managing activities and watchers">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="CLI Reference - Intercloud">
+  <meta property="og:description" content="Command-line interface for Intercloud">
+  <meta property="og:type" content="article">
+  <title>CLI | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a24; --bg-hover: #22222e;
+      --text-primary: #e8e8ed; --text-secondary: #9898a8; --text-muted: #68687a; --border: #2a2a3a;
+      --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e;
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899; --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    h3 { font-size: 17px; margin: 24px 0 12px; color: var(--accent); }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    pre { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 12px 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+    .cmd-desc { color: var(--text-muted); font-size: 14px; margin-bottom: 8px; }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link">Quickstart</a>
+      <a href="cli.html" class="nav-link active">CLI</a>
+      <a href="api.html" class="nav-link">API</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>CLI Reference</h1>
+    <p>The <code>intercloud</code> CLI provides command-line access to all Intercloud operations.</p>
+
+    <h2>Installation</h2>
+<pre>npm install -g @intercoin/intercloud-cli</pre>
+    <p>Or with a local wallet:</p>
+<pre>intercloud init --wallet ~/.intercloud/wallet.json</pre>
+
+    <h2>Activity Commands</h2>
+
+    <h3>intercloud activity create</h3>
+    <p class="cmd-desc">Create a new activity</p>
+<pre>intercloud activity create \
+  --name "my-ledger" \
+  --rail basic-ledger \
+  --stake 1000 \
+  --initial '{"balances": {}}'</pre>
+
+    <h3>intercloud activity list</h3>
+    <p class="cmd-desc">List your activities</p>
+<pre>intercloud activity list
+# ID                   NAME         STAKE    STATUS
+# 0x1234...           my-ledger     1000     active
+# 0x5678...           test-swap     500      paused</pre>
+
+    <h3>intercloud activity interact</h3>
+    <p class="cmd-desc">Submit an InterAction</p>
+<pre>intercloud activity interact 0x1234... \
+  --action transfer \
+  --params '{"from": "alice", "to": "bob", "amount": 100}'</pre>
+
+    <h3>intercloud activity state</h3>
+    <p class="cmd-desc">Get current state</p>
+<pre>intercloud activity state 0x1234...
+# {"balances": {"alice": 900, "bob": 100}}</pre>
+
+    <h2>Watcher Commands</h2>
+
+    <h3>intercloud watcher start</h3>
+    <p class="cmd-desc">Start a watcher node</p>
+<pre>intercloud watcher start \
+  --stake 10000 \
+  --port 8545 \
+  --peers "peer1.example.com,peer2.example.com"</pre>
+
+    <h3>intercloud watcher status</h3>
+    <p class="cmd-desc">Check watcher status</p>
+<pre>intercloud watcher status
+# Status: ACTIVE
+# Swarms: 12
+# Epoch: 4821
+# Earnings (24h): 42.5 Safebux</pre>
+
+    <h2>Key Management</h2>
+
+    <h3>intercloud keys generate</h3>
+    <p class="cmd-desc">Generate a new SPHINCS+ keypair</p>
+<pre>intercloud keys generate --output ~/.intercloud/keys/</pre>
+
+    <h3>intercloud keys export</h3>
+    <p class="cmd-desc">Export public key</p>
+<pre>intercloud keys export --format hex</pre>
+
+    <h2>Configuration</h2>
+    <p>Config file at <code>~/.intercloud/config.json</code>:</p>
+<pre>{
+  "network": "mainnet",
+  "rpc": "https://rpc.intercloud.network",
+  "wallet": "~/.intercloud/wallet.json",
+  "log_level": "info"
+}</pre>
+
+    <h2>Environment Variables</h2>
+<pre>INTERCLOUD_NETWORK=mainnet
+INTERCLOUD_RPC=https://rpc.intercloud.network
+INTERCLOUD_WALLET=/path/to/wallet.json
+INTERCLOUD_PRIVATE_KEY=0x...</pre>
+  </main>
+</body>
+</html>

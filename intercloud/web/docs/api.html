@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud API Reference - REST and WebSocket endpoints">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="API Reference - Intercloud">
+  <meta property="og:description" content="REST and WebSocket API for Intercloud">
+  <meta property="og:type" content="article">
+  <title>API | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a24; --bg-hover: #22222e;
+      --text-primary: #e8e8ed; --text-secondary: #9898a8; --text-muted: #68687a; --border: #2a2a3a;
+      --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e; --blue: #3b82f6; --yellow: #eab308; --red: #ef4444;
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899; --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    h3 { font-size: 17px; margin: 24px 0 12px; }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    pre { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 12px 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+    .endpoint { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+    .endpoint-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .method { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
+    .method-get { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .method-post { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+    .method-put { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+    .method-delete { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .path { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+    .endpoint-desc { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-weight: 600; font-size: 12px; text-transform: uppercase; color: var(--text-muted); }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link">Quickstart</a>
+      <a href="cli.html" class="nav-link">CLI</a>
+      <a href="api.html" class="nav-link active">API</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>API Reference</h1>
+    <p>Base URL: <code>https://api.intercloud.network/v1</code></p>
+    <p>All requests require authentication via API key or signed request.</p>
+
+    <h2>Activities</h2>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="path">/activities</span>
+      </div>
+      <p class="endpoint-desc">Create a new activity</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+        <tr><td>name</td><td>string</td><td>Human-readable name</td></tr>
+        <tr><td>rail</td><td>string</td><td>Rail template ID</td></tr>
+        <tr><td>initial_state</td><td>object</td><td>Initial state JSON</td></tr>
+        <tr><td>stake</td><td>number</td><td>Amount to stake for security</td></tr>
+      </table>
+<pre>{
+  "name": "my-ledger",
+  "rail": "basic-ledger",
+  "initial_state": {"balances": {}},
+  "stake": 1000
+}</pre>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="path">/activities/:id</span>
+      </div>
+      <p class="endpoint-desc">Get activity details</p>
+<pre>{
+  "id": "0x1234...",
+  "name": "my-ledger",
+  "state_hash": "0xabc...",
+  "swarm_size": 35,
+  "epoch": 4821,
+  "status": "active"
+}</pre>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="path">/activities/:id/interact</span>
+      </div>
+      <p class="endpoint-desc">Submit an InterAction</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+        <tr><td>action</td><td>string</td><td>Action name from rules</td></tr>
+        <tr><td>params</td><td>object</td><td>Action parameters</td></tr>
+        <tr><td>nonce</td><td>number</td><td>Replay protection</td></tr>
+        <tr><td>signature</td><td>string</td><td>SPHINCS+ signature</td></tr>
+      </table>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="path">/activities/:id/state</span>
+      </div>
+      <p class="endpoint-desc">Get current state (requires authorization)</p>
+    </div>
+
+    <h2>Watchers</h2>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="path">/watchers/:id</span>
+      </div>
+      <p class="endpoint-desc">Get watcher info</p>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="path">/watchers/:id/swarms</span>
+      </div>
+      <p class="endpoint-desc">List swarms this watcher participates in</p>
+    </div>
+
+    <h2>WebSocket</h2>
+    <p>Connect to <code>wss://api.intercloud.network/v1/ws</code> for real-time updates.</p>
+
+    <h3>Subscribe to activity</h3>
+<pre>{
+  "type": "subscribe",
+  "activity": "0x1234...",
+  "events": ["interaction", "state_change", "conflict"]
+}</pre>
+
+    <h3>Event format</h3>
+<pre>{
+  "type": "interaction",
+  "activity": "0x1234...",
+  "action": "transfer",
+  "finality": "green",
+  "timestamp": 1701234567
+}</pre>
+
+    <h2>Errors</h2>
+    <table>
+      <tr><th>Code</th><th>Meaning</th></tr>
+      <tr><td>400</td><td>Invalid request</td></tr>
+      <tr><td>401</td><td>Authentication required</td></tr>
+      <tr><td>403</td><td>Not authorized for this activity</td></tr>
+      <tr><td>404</td><td>Activity not found</td></tr>
+      <tr><td>409</td><td>Conflict detected</td></tr>
+      <tr><td>429</td><td>Rate limited</td></tr>
+    </table>
+  </main>
+</body>
+</html>

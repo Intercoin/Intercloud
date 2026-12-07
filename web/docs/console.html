@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Console Overview — ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --sidebar-width: 280px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f0f0f5;
+        --bg-hover: #e8e8f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #555566;
+        --text-muted: #888899;
+        --border: #e0e0e8;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    .sidebar-header {
+      padding: 0 24px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .logo-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo { font-size: 28px; }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .toc-section {
+      padding: 0 16px;
+      margin-bottom: 20px;
+    }
+
+    .toc-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px;
+      margin-bottom: 4px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 8px 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toc-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .toc-link.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .toc-link.indent {
+      padding-left: 28px;
+      font-size: 13px;
+    }
+
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      max-width: 900px;
+      padding: 40px 60px;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 48px 0 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 32px 0 12px;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    ul, ol {
+      margin: 16px 0;
+      padding-left: 24px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .tab-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+
+    .tab-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tab-icon {
+      font-size: 32px;
+    }
+
+    .tab-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .tab-desc {
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .feature-check {
+      color: var(--green);
+      font-size: 16px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb a {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--accent);
+    }
+
+    .callout {
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 4px solid;
+    }
+
+    .callout-info {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .callout-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-green { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-yellow { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+    .badge-red { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hamburger {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+        z-index: 100;
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.visible {
+        display: block;
+      }
+
+      .mobile-header {
+        display: flex;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 80px 20px 40px;
+      }
+
+      h1 { font-size: 28px; }
+      h2 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mobile-header">
+    <a href="index.html" class="logo-link">
+      <span class="logo">⛅️</span>
+      <span class="brand">Intercloud</span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  </header>
+
+  <div class="overlay" onclick="toggleSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link">
+        <span class="logo">⛅️</span>
+        <span class="brand">Intercloud Docs</span>
+      </a>
+    </div>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Console</div>
+      <a href="#overview" class="toc-link active">Overview</a>
+      <a href="#wallet" class="toc-link indent">Wallet Tab</a>
+      <a href="#watcher" class="toc-link indent">Watcher Tab</a>
+      <a href="#explorer" class="toc-link indent">Explorer Tab</a>
+      <a href="#rails-tab" class="toc-link indent">Rails Tab</a>
+      <a href="#rules-tab" class="toc-link indent">RULES Tab</a>
+      <a href="#swarms" class="toc-link indent">Swarms Tab</a>
+      <a href="#epochs-tab" class="toc-link indent">Epochs Tab</a>
+      <a href="#settings" class="toc-link indent">Settings Tab</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Related</div>
+      <a href="wallet-integration.html" class="toc-link">Intercoin Wallet</a>
+      <a href="design-decisions.html#consensus-swarms" class="toc-link">Watchers</a>
+      <a href="design-decisions.html#finality" class="toc-link">Finality (G/Y/R)</a>
+      <a href="console.html#rules-tab" class="toc-link">RULES Language</a>
+      <a href="console.html#epochs-tab" class="toc-link">Epochs</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="index.html">Docs</a>
+      <span>/</span>
+      <span>Console</span>
+    </div>
+
+    <h1>Console Overview</h1>
+    <p class="subtitle">The 9-tab interface for managing your Intercloud presence</p>
+
+    <section id="overview">
+      <h2>What is the Console?</h2>
+      <p>The Intercloud Console is a web-based dashboard for interacting with the Intercloud network. It provides a unified interface for:</p>
+      <ul>
+        <li>Managing your <strong>❖ balance</strong> and power-of-2 coins</li>
+        <li>Operating a <strong>watcher node</strong> and earning rewards</li>
+        <li>Exploring the <strong>subscription graph</strong> and ❖ flows</li>
+        <li>Configuring <strong>Rails</strong> and rate limits</li>
+        <li>Writing and testing <strong>RULES</strong> expressions</li>
+        <li>Monitoring <strong>swarm health</strong> and self-healing</li>
+        <li>Tracking <strong>epoch countdowns</strong> and bounty lotteries</li>
+      </ul>
+
+      <p>The console connects to your <a href="wallet-integration.html">Intercoin Wallet</a> (a separate Qbix plugin) for cryptographic operations. The wallet handles key management; the console displays status and handles user interaction.</p>
+    </section>
+
+    <section id="wallet">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">💰</span>
+          <span class="tab-title">Wallet Tab</span>
+        </div>
+        <p class="tab-desc">View and manage your Intercoin X (❖) holdings and transactions.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Total ❖ balance</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Power-of-2 coin breakdown</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Transaction history</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Finality status (G/Y/R)</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Pending endorsements</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Swap interface</div>
+        </div>
+
+        <h3>Key Actions</h3>
+        <table>
+          <thead>
+            <tr><th>Action</th><th>Description</th><th>Related Docs</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Send</strong></td>
+              <td>Transfer ❖ to another address</td>
+              <td><a href="design-decisions.html#economics">Power-of-2 Coins</a></td>
+            </tr>
+            <tr>
+              <td><strong>Receive</strong></td>
+              <td>Display your address / QR code</td>
+              <td><a href="design-decisions.html#crypto">Cryptography</a></td>
+            </tr>
+            <tr>
+              <td><strong>Swap</strong></td>
+              <td>Exchange coins for exact change</td>
+              <td><a href="design-decisions.html#economics">Swapping</a></td>
+            </tr>
+            <tr>
+              <td><strong>Endorse</strong></td>
+              <td>Commit Yellow transactions to Green</td>
+              <td><a href="design-decisions.html#finality">Finality</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Transaction States</h3>
+        <p>Each transaction shows its current <a href="design-decisions.html#finality">finality state</a>:</p>
+        <ul>
+          <li><span class="badge badge-green">🟢 Green</span> — Finalized. Supermajority confirmed.</li>
+          <li><span class="badge badge-yellow">🟡 Yellow</span> — Pending. Attestations accumulating. Tap to endorse.</li>
+          <li><span class="badge badge-red">🔴 Red</span> — Swarm compromised. Wait for epoch shuffle.</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">Wallet vs Console</div>
+        <p>The Wallet Tab <em>displays</em> your holdings. The <a href="wallet-integration.html">Intercoin Wallet plugin</a> (separate repo) <em>manages</em> them — keys, signing, storage. See <a href="wallet-integration.html">Wallet Integration</a> for the full architecture.</p>
+      </div>
+    </section>
+
+    <section id="watcher">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">👁️</span>
+          <span class="tab-title">Watcher Tab</span>
+        </div>
+        <p class="tab-desc">Operate a watcher node: stake ❖, attest to hashes, earn rewards.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Stake amount</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Current role (Leader/Non-Leader)</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Assigned swarm(s)</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Attestation count</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Earnings history</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Gossip peers</div>
+        </div>
+
+        <h3>Watcher Roles</h3>
+        <table>
+          <thead>
+            <tr><th>Role</th><th>Reward</th><th>Responsibility</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Leader</strong></td>
+              <td>❖ per attestation</td>
+              <td>Coordinate swarm consensus, aggregate signatures</td>
+            </tr>
+            <tr>
+              <td><strong>Non-Leader</strong></td>
+              <td>Privilege only</td>
+              <td>Gossip, verify, position for future leadership</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Key Actions</h3>
+        <ul>
+          <li><strong>Stake</strong> — Add ❖ to increase your position</li>
+          <li><strong>Unstake</strong> — Withdraw ❖ (cooldown period applies)</li>
+          <li><strong>Toggle Active</strong> — Pause/resume attestations</li>
+        </ul>
+
+        <p>See <a href="design-decisions.html#consensus-swarms">Watchers</a> for the full protocol.</p>
+      </div>
+    </section>
+
+    <section id="explorer">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">🔍</span>
+          <span class="tab-title">Explorer Tab</span>
+        </div>
+        <p class="tab-desc">Browse InterActivities, the subscription graph, and ❖ flows.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Activity list (ID, weight)</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Hash chain history</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Subscription graph</div>
+          <div class="feature-item"><span class="feature-check">✓</span> ❖ flow visualization</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Interaction timeline</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Rail capacity usage</div>
+        </div>
+
+        <h3>Graph View</h3>
+        <p>The interactive graph shows:</p>
+        <ul>
+          <li><strong>Nodes</strong> — Activities (sized by ❖ weight)</li>
+          <li><strong>Edges</strong> — Subscriptions (Rails)</li>
+          <li><strong>Flow</strong> — Animated ❖ transfers in progress</li>
+        </ul>
+
+        <h3>Privacy Note</h3>
+        <p>The explorer shows <em>public data only</em>:</p>
+        <ul>
+          <li>Activity IDs and ❖ weights ✓</li>
+          <li>Hash chains (state hashes, not content) ✓</li>
+          <li>Subscription relationships ✓</li>
+          <li><del>State content</del> — encrypted, not visible</li>
+          <li><del>Action payloads</del> — encrypted, not visible</li>
+        </ul>
+
+        <p>See <a href="activities.html">InterActivities</a> and <a href="subscriptions.html">Subscriptions</a> for details.</p>
+      </div>
+    </section>
+
+    <section id="rails-tab">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">🚂</span>
+          <span class="tab-title">Rails Tab</span>
+        </div>
+        <p class="tab-desc">Configure rate limits and subscription relationships.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Rail definitions</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Rate limits (❖/interval)</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Current usage</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Capacity remaining</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Impact analysis</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Wave propagation</div>
+        </div>
+
+        <h3>Rail Configuration</h3>
+        <pre><code>{
+  "from": "activity-A",
+  "to": "activity-B",
+  "limit": 100,          // ❖ per interval
+  "interval": "1h",       // Rate window
+  "direction": "push"     // push | pull
+}</code></pre>
+
+        <h3>Key Concepts</h3>
+        <ul>
+          <li><strong>Push Rails</strong> — Source initiates transfers</li>
+          <li><strong>Pull Rails</strong> — Destination can request transfers</li>
+          <li><strong>Bounded Impact</strong> — Rate limits cap cascade effects</li>
+        </ul>
+
+        <p>See <a href="console.html#rails-tab">Rails</a> and <a href="waves.html">Waves</a> for the full protocol.</p>
+      </div>
+    </section>
+
+    <section id="rules-tab">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">📜</span>
+          <span class="tab-title">RULES Tab</span>
+        </div>
+        <p class="tab-desc">Write and test SafeScript policy expressions.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Code editor</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Syntax highlighting</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Sandbox testing</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Mock state/action</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Validation output</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Template library</div>
+        </div>
+
+        <h3>Example Rule</h3>
+        <pre><code>// Transfer rule: max 10% of balance per tx
+state.balance >= action.amount
+  && action.to.startsWith('inter1')
+  && action.amount > 0
+  && action.amount <= state.balance * 0.1</code></pre>
+
+        <h3>Allowed Operations</h3>
+        <table>
+          <thead>
+            <tr><th>Category</th><th>Allowed</th><th>Forbidden</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Arithmetic</td>
+              <td><code>+ - * / %</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Comparison</td>
+              <td><code>&lt; &gt; == != &lt;= &gt;=</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Logic</td>
+              <td><code>&& || !</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Properties</td>
+              <td><code>state.x action.y</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Time</td>
+              <td>—</td>
+              <td><code>Date.now()</code></td>
+            </tr>
+            <tr>
+              <td>Randomness</td>
+              <td>—</td>
+              <td><code>Math.random()</code></td>
+            </tr>
+            <tr>
+              <td>Side effects</td>
+              <td>—</td>
+              <td>mutation, loops, eval</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>See <a href="console.html#rules-tab">RULES Language</a> for the full specification.</p>
+      </div>
+    </section>
+
+    <section id="swarms">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">🐝</span>
+          <span class="tab-title">Swarms Tab</span>
+        </div>
+        <p class="tab-desc">Monitor swarm composition and self-healing.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Swarm members</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Health status</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Assigned activities</div>
+          <div class="feature-item"><span class="feature-check">✓</span> PoC events</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Ejection history</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Recovery status</div>
+        </div>
+
+        <h3>Swarm States</h3>
+        <table>
+          <thead>
+            <tr><th>State</th><th>Meaning</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-green">🟢 Healthy</span></td>
+              <td>&gt;2/3 honest members</td>
+              <td>Normal operation</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-yellow">🟡 Degraded</span></td>
+              <td>Members ejected, recovering</td>
+              <td>Self-healing in progress</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-red">🔴 Compromised</span></td>
+              <td>&gt;1/3 corrupt</td>
+              <td>Wait for epoch shuffle</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Self-Healing</h3>
+        <p>When corrupt members are detected via <a href="poc.html">Proof of Corruption</a>:</p>
+        <ol>
+          <li>Corrupt watcher ejected immediately</li>
+          <li>Stake slashed to bounty pool</li>
+          <li>If &lt;1/3 corrupt: swarm recovers without shuffle</li>
+          <li>If ≥1/3 corrupt: wait for epoch shuffle</li>
+        </ol>
+
+        <p>See <a href="design-decisions.html#consensus-swarms">Watchers → Swarms</a> for details.</p>
+      </div>
+    </section>
+
+    <section id="epochs-tab">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">⏱️</span>
+          <span class="tab-title">Epochs Tab</span>
+        </div>
+        <p class="tab-desc">Track epoch countdowns, RANDAO reveals, and bounty lotteries.</p>
+
+        <h3>What It Shows</h3>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-check">✓</span> Current epoch</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Countdown to shuffle</div>
+          <div class="feature-item"><span class="feature-check">✓</span> RANDAO contributions</div>
+          <div class="feature-item"><span class="feature-check">✓</span> VRF seed</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Bounty pool balance</div>
+          <div class="feature-item"><span class="feature-check">✓</span> Lottery winners</div>
+        </div>
+
+        <h3>Epoch Timeline</h3>
+        <ol>
+          <li><strong>Commit Phase</strong> — Watchers commit VRF secrets</li>
+          <li><strong>Reveal Phase</strong> — Watchers reveal secrets</li>
+          <li><strong>Shuffle</strong> — RANDAO seed → new swarm assignments</li>
+          <li><strong>Lottery</strong> — Bounty distributed to winners</li>
+        </ol>
+
+        <h3>Why Shuffles Matter</h3>
+        <p>Periodic shuffles <strong>break coalitions</strong>. Even if attackers bribe a swarm, the members change next epoch. The cost of re-bribing exceeds the benefit.</p>
+
+        <p>See <a href="console.html#epochs-tab">Epochs</a> and <a href="bounties.html">Bounty Lottery</a> for details.</p>
+      </div>
+    </section>
+
+    <section id="settings">
+      <div class="tab-card">
+        <div class="tab-header">
+          <span class="tab-icon">⚙️</span>
+          <span class="tab-title">Settings Tab</span>
+        </div>
+        <p class="tab-desc">Configure identity, notifications, and preferences.</p>
+
+        <h3>Settings Categories</h3>
+        <table>
+          <thead>
+            <tr><th>Category</th><th>Options</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Identity</strong></td>
+              <td>Display name, avatar, public key display</td>
+            </tr>
+            <tr>
+              <td><strong>Notifications</strong></td>
+              <td>Transaction alerts, swarm events, epoch reminders</td>
+            </tr>
+            <tr>
+              <td><strong>Security</strong></td>
+              <td>Signature algorithm (SPHINCS+/ES256), 2FA</td>
+            </tr>
+            <tr>
+              <td><strong>Network</strong></td>
+              <td>RPC endpoints, gossip peers</td>
+            </tr>
+            <tr>
+              <td><strong>Display</strong></td>
+              <td>Theme (dark/light/system), language</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Cryptography Settings</h3>
+        <p>The console supports two signature algorithms:</p>
+        <ul>
+          <li><strong>SPHINCS+-SHA2-128s</strong> (default) — Hash-based, quantum-resistant</li>
+          <li><strong>ES256 (P-256)</strong> — ECDSA, legacy compatibility</li>
+        </ul>
+
+        <p>See <a href="design-decisions.html#crypto">Cryptography</a> for the security model.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.querySelector('.overlay').classList.toggle('visible');
+    }
+  </script>
+</body>
+</html>

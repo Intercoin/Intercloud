@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intercoin X ❖ — Quantum-Resistant Currency</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card-bg: #12121a;
+      --text: #e0e0e0;
+      --text-dim: #888;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.3);
+      --success: #22c55e;
+      --warning: #eab308;
+      --error: #ef4444;
+      --border: #2a2a3a;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8f9fa;
+        --card-bg: #ffffff;
+        --text: #1a1a2e;
+        --text-dim: #666;
+        --border: #e0e0e0;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .logo {
+      font-size: 5rem;
+      margin-bottom: 0.5rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tagline {
+      color: var(--text-dim);
+      font-size: 1rem;
+    }
+    main {
+      width: 100%;
+      max-width: 800px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .card h2 {
+      font-size: 0.875rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .balance-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+    }
+    .balance {
+      font-size: 3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .balance .symbol {
+      color: var(--accent);
+      font-size: 2.5rem;
+    }
+    .balance .decimals {
+      font-size: 1.5rem;
+      color: var(--text-dim);
+    }
+    .fiat-value {
+      font-size: 1rem;
+      color: var(--text-dim);
+    }
+    .qr-placeholder {
+      width: 100px;
+      height: 100px;
+      background: var(--border);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+    }
+    .address {
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      word-break: break-all;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: rgba(0,0,0,0.2);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .copy-btn {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    button.action {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--card-bg);
+      color: var(--text);
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    button.action:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    button.action .icon {
+      font-size: 1.5rem;
+    }
+    .transactions {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .tx {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx:last-child { border-bottom: none; }
+    .tx-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .tx-type {
+      font-weight: 500;
+    }
+    .tx-addr {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
+    .tx-amount {
+      font-weight: 600;
+    }
+    .tx-amount.incoming { color: var(--success); }
+    .tx-amount.outgoing { color: var(--error); }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .feature {
+      padding: 1rem;
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 0.5rem;
+      text-align: center;
+    }
+    .feature .icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .feature h3 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+    .feature p {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .balance { font-size: 2rem; }
+      .balance .symbol { font-size: 1.5rem; }
+      .actions { grid-template-columns: 1fr; }
+      .balance-card { grid-template-columns: 1fr; }
+      .qr-placeholder { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">❖</div>
+    <h1>Intercoin X</h1>
+    <p class="tagline">Quantum-Resistant Cryptocurrency</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>💰 Balance</h2>
+      <div class="balance-card">
+        <div>
+          <div class="balance">
+            <span class="symbol">❖</span>
+            <span id="balance-int">1,234</span>
+            <span class="decimals" id="balance-dec">.56</span>
+          </div>
+          <div class="fiat-value">≈ $12,345.60 USD</div>
+        </div>
+        <div class="qr-placeholder">QR Code</div>
+      </div>
+      <div class="address">
+        <span id="address">inter1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t</span>
+        <button class="copy-btn" onclick="copyAddress()">Copy</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="action" onclick="receive()">
+        <span class="icon">📥</span>
+        Receive
+      </button>
+      <button class="action" onclick="send()">
+        <span class="icon">📤</span>
+        Send
+      </button>
+      <button class="action" onclick="swap()">
+        <span class="icon">🔄</span>
+        Swap
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>📜 Recent Transactions</h2>
+      <div class="transactions">
+        <div class="tx">
+          <div class="tx-info">
+            <span class="tx-type">Received</span>
+            <span class="tx-addr">From: inter1xyz...789</span>
+          </div>
+          <span class="tx-amount incoming">+❖ 100.00</span>
+        </div>
+        <div class="tx">
+          <div class="tx-info">
+            <span class="tx-type">Sent</span>
+            <span class="tx-addr">To: inter1abc...456</span>
+          </div>
+          <span class="tx-amount outgoing">-❖ 50.00</span>
+        </div>
+        <div class="tx">
+          <div class="tx-info">
+            <span class="tx-type">Received</span>
+            <span class="tx-addr">From: inter1def...012</span>
+          </div>
+          <span class="tx-amount incoming">+❖ 1,000.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔐 Security Features</h2>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">🛡️</div>
+          <h3>SPHINCS+-SHA2-128s</h3>
+          <p>Hash-based quantum-resistant signatures</p>
+        </div>
+        <div class="feature">
+          <div class="icon">♾️</div>
+          <h3>Eternal Verifiability</h3>
+          <p>Proofs valid forever, no lattice assumptions</p>
+        </div>
+        <div class="feature">
+          <div class="icon">📏</div>
+          <h3>~8KB Signatures</h3>
+          <p>Stateless, compact for hash-based</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🔗</div>
+          <h3>Proof of Corruption</h3>
+          <p>Cryptographic evidence of Byzantine behavior</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>Intercloud • Post-quantum Layer 1 with chilling-effect consensus</p>
+    <p>Cryptography: <strong>SPHINCS+-SHA2-128s</strong> • No ML-DSA/Dilithium (lattice-based schemes excluded)</p>
+  </footer>
+
+  <script>
+    // Demo address generation
+    function generateAddress() {
+      const array = new Uint8Array(20);
+      crypto.getRandomValues(array);
+      return 'inter1' + Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function copyAddress() {
+      const addr = document.getElementById('address').textContent;
+      navigator.clipboard.writeText(addr).then(() => {
+        alert('Address copied!');
+      });
+    }
+
+    function receive() {
+      alert('Share your address to receive ❖ Intercoin X\n\n' +
+            document.getElementById('address').textContent);
+    }
+
+    function send() {
+      const amount = prompt('Amount to send (❖):');
+      if (amount) {
+        const to = prompt('Recipient address (inter1...):');
+        if (to && to.startsWith('inter1')) {
+          alert(`Transaction created!\n\n` +
+                `Amount: ❖${amount}\n` +
+                `To: ${to}\n` +
+                `Signature: SPHINCS+-SHA2-128s\n\n` +
+                `Broadcasting to network...`);
+        } else if (to) {
+          alert('Invalid address. Must start with "inter1"');
+        }
+      }
+    }
+
+    function swap() {
+      alert('Swap feature coming soon!\n\nSwap ❖ Intercoin X with other community coins.');
+    }
+
+    // Initialize with random address
+    document.getElementById('address').textContent = generateAddress();
+  </script>
+</body>
+</html>

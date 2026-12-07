@@ -1,0 +1,5 @@
+{"log":
+ [{"message":
+   ".> /opt/lean4/lean-4.12.0-linux/bin/leanc -c -o ././.lake/build/ir/Intercloud/Basic.c.o.export ././.lake/build/ir/Intercloud/Basic.c -O3 -DNDEBUG -DLEAN_EXPORTING",
+   "level": "trace"}],
+ "depHash": "3402374663671899843"}

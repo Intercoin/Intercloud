@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Proof of Concept - Live demo and testnet">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Proof of Concept - Intercloud">
+  <meta property="og:description" content="Try Intercloud on the testnet">
+  <meta property="og:type" content="article">
+  <title>Proof of Concept | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a24; --bg-hover: #22222e;
+      --text-primary: #e8e8ed; --text-secondary: #9898a8; --text-muted: #68687a; --border: #2a2a3a;
+      --accent: #6366f1; --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e; --green-bg: rgba(34, 197, 94, 0.1);
+      --sidebar-width: 280px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #f0f0f5;
+        --text-primary: #1a1a2e; --text-secondary: #555566; --text-muted: #888899; --border: #e0e0e8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.7; }
+    .sidebar { width: var(--sidebar-width); background: var(--bg-secondary); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; padding: 24px 0; }
+    .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+    .logo { font-size: 28px; } .brand { font-size: 18px; font-weight: 600; }
+    .nav-section { padding: 0 16px; }
+    .nav-link { display: block; padding: 8px 12px; color: var(--text-secondary); text-decoration: none; border-radius: 6px; font-size: 14px; }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-glow); color: var(--accent); }
+    main { margin-left: var(--sidebar-width); padding: 48px; max-width: 900px; }
+    h1 { font-size: 32px; margin-bottom: 16px; }
+    h2 { font-size: 22px; margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--border); }
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+    ul, ol { margin: 0 0 16px 24px; color: var(--text-secondary); }
+    li { margin-bottom: 8px; }
+    pre { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 16px 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+    .demo-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 24px 0; }
+    .demo-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .btn { display: inline-block; background: var(--accent); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 12px; }
+    .btn:hover { background: var(--accent-hover); }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--green); }
+    .status-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-section { display: flex; flex-wrap: wrap; gap: 8px; }
+      main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link"><span class="logo">⛅️</span><span class="brand">Intercloud</span></a>
+    </div>
+    <nav class="nav-section">
+      <a href="quickstart.html" class="nav-link">Quickstart</a>
+      <a href="poc.html" class="nav-link active">PoC / Demo</a>
+      <a href="console.html" class="nav-link">Console</a>
+      <a href="design-decisions.html" class="nav-link">Design</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>Proof of Concept</h1>
+    <p>Try Intercloud on our public testnet. No setup required — get testnet Safebux from the faucet and deploy your first activity in minutes.</p>
+
+    <div class="demo-box">
+      <div class="demo-title">
+        <span>🌐 Testnet Status</span>
+        <span class="status"><span class="status-dot"></span> Live</span>
+      </div>
+      <p>The Intercloud testnet runs the full consensus protocol with ~100 watchers.</p>
+      <ul>
+        <li><strong>Network:</strong> testnet.intercloud.network</li>
+        <li><strong>Epoch:</strong> ~15 minutes</li>
+        <li><strong>Watchers:</strong> 100</li>
+        <li><strong>Activities:</strong> Unlimited (testnet Safebux is free)</li>
+      </ul>
+    </div>
+
+    <h2>Try It</h2>
+
+    <div class="demo-box">
+      <div class="demo-title">🚰 Faucet</div>
+      <p>Get testnet Safebux to pay for activity creation and staking.</p>
+      <span class="btn" style="opacity: 0.6; cursor: default;">Coming Soon</span>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">🎮 Interactive Console</div>
+      <p>Use the web console to create activities, write rules, and submit InterActions without any local setup.</p>
+      <a href="console.html" class="btn">Open Console</a>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">📊 Explorer</div>
+      <p>Visualize the network: see activities, swarms, and real-time attestations.</p>
+      <a href="console.html#explorer" class="btn">Open Explorer</a>
+    </div>
+
+    <h2>Sample Activities</h2>
+    <p>These pre-deployed activities demonstrate common patterns:</p>
+
+    <div class="demo-box">
+      <div class="demo-title">💰 Simple Ledger</div>
+      <p>Basic credit/debit ledger with balance constraints. Shows rule validation and state transitions.</p>
+<pre>WHEN action == "credit"
+REQUIRE params.amount > 0
+EFFECT state.balance += params.amount</pre>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">🔄 Atomic Swap</div>
+      <p>Two-party swap using subscriptions. Shows cross-activity coordination.</p>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">🗳️ Voting</div>
+      <p>Simple voting with one-vote-per-key constraint. Shows identity and uniqueness.</p>
+    </div>
+
+    <h2>Local Development</h2>
+    <p>Run a local testnet for development:</p>
+<pre># Clone and start local network
+git clone https://github.com/intercoin/intercloud
+cd intercloud
+npm install
+npm run devnet
+
+# In another terminal
+intercloud --network localhost activity create ...</pre>
+
+    <p>The local devnet starts 10 watchers and processes epochs every 30 seconds for fast iteration.</p>
+
+    <h2>What's Demonstrated</h2>
+    <ul>
+      <li>✅ Full consensus protocol (chilling-effect, VRF assignment)</li>
+      <li>✅ SPHINCS+-SHA2-128s signatures</li>
+      <li>✅ Three-color finality (Green/Yellow/Red)</li>
+      <li>✅ SafeScript rule validation</li>
+      <li>✅ Epoch-based swarm rotation</li>
+      <li>✅ Safebux fee flow (testnet tokens)</li>
+    </ul>
+
+    <p><strong>Not yet demonstrated:</strong> mainnet economics, production watcher incentives, cross-shard scaling. These will be tested in a later incentivized testnet phase.</p>
+  </main>
+</body>
+</html>

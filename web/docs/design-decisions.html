@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Design Decisions - Why we made each choice and why not alternatives">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Design Decisions - Intercloud">
+  <meta property="og:description" content="The reasoning behind Intercloud's architecture, consensus, and tokenomics">
+  <meta property="og:type" content="article">
+  <title>Design Decisions | ⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.1);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.1);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.1);
+      --sidebar-width: 280px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f0f0f5;
+        --bg-hover: #e8e8f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #555566;
+        --text-muted: #888899;
+        --border: #e0e0e8;
+        --green-bg: rgba(34, 197, 94, 0.08);
+        --yellow-bg: rgba(234, 179, 8, 0.08);
+        --red-bg: rgba(239, 68, 68, 0.08);
+        --blue-bg: rgba(59, 130, 246, 0.08);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    .sidebar-header {
+      padding: 0 24px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .logo-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo { font-size: 28px; }
+    .brand { font-size: 18px; font-weight: 600; }
+
+    .toc-section { padding: 0 16px; margin-bottom: 20px; }
+    .toc-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 6px 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+
+    .toc-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .toc-link.active { background: var(--accent-glow); color: var(--accent); }
+    .toc-link.indent { padding-left: 20px; font-size: 13px; }
+
+    /* Main */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 32px 48px;
+      max-width: 900px;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+    h1 .emoji { margin-right: 8px; }
+    .subtitle { color: var(--text-secondary); font-size: 18px; margin-bottom: 32px; }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 48px 0 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+
+    h3 { font-size: 18px; font-weight: 600; margin: 32px 0 12px; color: var(--text-primary); }
+    h4 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; color: var(--text-secondary); }
+
+    p { margin-bottom: 16px; color: var(--text-secondary); }
+
+    ul, ol { margin: 16px 0; padding-left: 24px; color: var(--text-secondary); }
+    li { margin-bottom: 8px; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    strong { color: var(--text-primary); }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--bg-tertiary);
+    }
+
+    /* Decision box */
+    .decision {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+
+    .decision-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .decision-icon { font-size: 24px; }
+    .decision-title { font-size: 18px; font-weight: 600; }
+
+    .decision-choice {
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 16px 0;
+    }
+
+    .decision-choice-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .decision-choice-value {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .alternatives {
+      margin-top: 20px;
+    }
+
+    .alternative {
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    .alternative-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .alternative-rejected {
+      color: var(--red);
+      font-size: 14px;
+    }
+
+    .alternative-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .alternative-reason {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Comparison table */
+    .comparison {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 24px 0;
+    }
+
+    .comparison table {
+      margin: 0;
+    }
+
+    .comparison th:first-child,
+    .comparison td:first-child {
+      background: var(--bg-tertiary);
+      font-weight: 600;
+    }
+
+    .comparison .highlight {
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* Callout */
+    .callout {
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 24px 0;
+    }
+
+    .callout-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout-warning {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+    }
+
+    .callout-warning .callout-title { color: var(--yellow); }
+
+    .callout-danger {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .callout-danger .callout-title { color: var(--red); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    /* Mobile */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link">
+        <span class="logo">⛅️</span>
+        <span class="brand">Intercloud Docs</span>
+      </a>
+    </div>
+
+    <nav class="toc-section">
+      <div class="toc-heading">On This Page</div>
+      <a href="#philosophy" class="toc-link">Philosophy</a>
+      <a href="#consensus" class="toc-link">Consensus Model</a>
+      <a href="#consensus-edge" class="toc-link indent">Edge Resolution</a>
+      <a href="#consensus-chilling" class="toc-link indent">Chilling Effect</a>
+      <a href="#consensus-swarms" class="toc-link indent">Swarm Size</a>
+      <a href="#privacy" class="toc-link">Privacy Model</a>
+      <a href="#finality" class="toc-link">Finality Model</a>
+      <a href="#finality-colors" class="toc-link indent">Three Colors</a>
+      <a href="#finality-endorsement" class="toc-link indent">User Endorsement</a>
+      <a href="#crypto" class="toc-link">Cryptography</a>
+      <a href="#tokenomics" class="toc-link">Tokenomics</a>
+      <a href="#economics" class="toc-link">Economic Design</a>
+      <a href="#comparison" class="toc-link">vs. Blockchain</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Related</div>
+      <a href="design-decisions.html" class="toc-link">Architecture</a>
+      <a href="safebux-fees.html" class="toc-link">Safebux Fees</a>
+      <a href="design-decisions.html#crypto" class="toc-link">Cryptography</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="index.html">Docs</a>
+      <span> / </span>
+      <span>Design Decisions</span>
+    </div>
+
+    <h1><span class="emoji">🎯</span> Design Decisions</h1>
+    <p class="subtitle">The reasoning behind every architectural choice—and why we rejected the alternatives</p>
+
+    <!-- Philosophy -->
+    <section id="philosophy">
+      <h2>Design Philosophy</h2>
+
+      <p>Intercloud's design follows three principles:</p>
+
+      <ol>
+        <li><strong>Localise what can be local.</strong> If two parties can resolve a dispute themselves, don't invoke global consensus.</li>
+        <li><strong>Security should scale with value.</strong> A $1 transaction and a $1B transaction shouldn't receive identical protection.</li>
+        <li><strong>Privacy by construction.</strong> Don't reveal data and then try to hide it. Never hold plaintext in the first place.</li>
+      </ol>
+
+      <p>These principles lead to decisions that often surprise people coming from blockchain backgrounds. Each section below explains a decision, why we made it, and why the alternatives were rejected.</p>
+    </section>
+
+    <!-- Consensus Model -->
+    <section id="consensus">
+      <h2>Consensus Model</h2>
+
+      <div class="decision" id="consensus-edge">
+        <div class="decision-header">
+          <span class="decision-icon">🌐</span>
+          <span class="decision-title">Where do ambiguities live?</span>
+        </div>
+
+        <p>When two parties disagree about what happened, who decides?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Edge Resolution — recipients decide locally</div>
+        </div>
+
+        <p><strong>Why:</strong> Most transactions have no ambiguity. When ambiguity exists, it's rare and localised. The parties involved can decide their own risk tolerance. A merchant who accepts Yellow transactions takes on risk—that's their choice, not a global protocol decision.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Global Arbitration (Blockchain)</span>
+            </div>
+            <div class="alternative-reason">Every dispute, no matter how small, is resolved by global vote. All validators process all transactions. A $0.01 and $1B transaction receive identical treatment. This is a "Ministry of Truth"—a central authority determining what happened everywhere.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Optimistic Rollups</span>
+            </div>
+            <div class="alternative-reason">Still requires a global chain as the ultimate arbiter. Fraud proofs go to L1. The optimistic assumption doesn't eliminate the Ministry of Truth—it just delays it.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision" id="consensus-chilling">
+        <div class="decision-header">
+          <span class="decision-icon">🧊</span>
+          <span class="decision-title">How do watchers reach agreement?</span>
+        </div>
+
+        <p>Traditional consensus has nodes vote between competing values. What do Intercloud watchers do?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Chilling-Effect Consensus — attest to absence of conflict</div>
+        </div>
+
+        <p><strong>Why:</strong> Watchers don't vote on "which hash is correct." They attest: "I have seen no hash other than X, and no Proof of Corruption." This is fundamentally different. There's no continuous signal to get arbitrarily close to—you either saw a conflict or you didn't. This sidesteps Buridan's Principle entirely.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">PBFT / HotStuff Voting</span>
+            </div>
+            <div class="alternative-reason">Requires 3f+1 nodes to tolerate f faults. All nodes must participate in each round. Liveness depends on leader rotation. We instead use VRF-assigned swarms that only oversee specific streams.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Proof-of-Work Voting</span>
+            </div>
+            <div class="alternative-reason">Energy-intensive. Probabilistic finality (sleeper chains can always emerge). Throughput limited to 7-30 TPS. We wanted deterministic finality within bounded time.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Proof-of-Stake Voting</span>
+            </div>
+            <div class="alternative-reason">Nothing-at-stake problem: validators can vote for all forks. Slashing conditions are complex and may not catch all misbehaviour. Our Proof of Corruption is simpler: any two conflicting signatures from the same watcher = instant slashing, no judgment required.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision" id="consensus-swarms">
+        <div class="decision-header">
+          <span class="decision-icon">🐝</span>
+          <span class="decision-title">How many watchers per stream?</span>
+        </div>
+
+        <p>How large should a watcher swarm be?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">~35 watchers (from Hoepman's bound), scaling with √value</div>
+        </div>
+
+        <p><strong>Why:</strong> Hoepman's lower bound gives us the minimum swarm size needed to prevent double-spending with probability ≤ e<sup>-s</sup>. For security parameter s=30, this is ~35 nodes. Larger values stake more and get proportionally larger swarms—security scales with what's at risk.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">All Validators (Blockchain)</span>
+            </div>
+            <div class="alternative-reason">Every validator processes every transaction. O(N) messages per transaction. Throughput limited by slowest validator. We wanted O(1) per-transaction cost.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Fixed Small Committee</span>
+            </div>
+            <div class="alternative-reason">A fixed committee can be targeted. Even with rotation, the same nodes may appear together repeatedly. VRF assignment ensures swarms are unpredictably composed each epoch.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Same Size for All</span>
+            </div>
+            <div class="alternative-reason">Wasteful. A $1 transaction doesn't need the same protection as $1B. Security should be proportional to value—that's what insurance does, and it's what we do.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy Model -->
+    <section id="privacy">
+      <h2>Privacy Model</h2>
+
+      <div class="decision">
+        <div class="decision-header">
+          <span class="decision-icon">🔒</span>
+          <span class="decision-title">What do watchers see?</span>
+        </div>
+
+        <p>How much transaction data should watchers have access to?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Hash-only — watchers see no plaintext whatsoever</div>
+        </div>
+
+        <p><strong>Why:</strong> Privacy by construction. Watchers verify that stream state hashes are consistent. They never see amounts, counterparties, rule logic, or any semantic content. A fully compromised watcher reveals nothing because there's nothing to reveal.</p>
+
+        <p>This is strictly stronger than:</p>
+        <ul>
+          <li><strong>Monero:</strong> Reveals transaction graph structure (which outputs are linked)</li>
+          <li><strong>Zcash:</strong> Maintains a publicly visible shielded pool with entry/exit events</li>
+          <li><strong>Mixers:</strong> Trust the mixer operator; timing analysis often de-anonymises</li>
+        </ul>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Full Plaintext (Bitcoin/Ethereum)</span>
+            </div>
+            <div class="alternative-reason">Every transaction is globally visible. Chain analysis de-anonymises users. Privacy requires complex overlays (Tornado Cash, now sanctioned). We eliminate the data exposure at source.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Encrypted Plaintext</span>
+            </div>
+            <div class="alternative-reason">If watchers hold encrypted data, they might eventually decrypt it (quantum attacks, key leaks). We don't give them the ciphertext either—just hashes.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Zero-Knowledge Proofs</span>
+            </div>
+            <div class="alternative-reason">ZKPs let you prove statements without revealing inputs. But the verifier still learns the statement is true. We don't even let watchers learn what statement is being proven—they verify hash consistency, nothing more.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finality Model -->
+    <section id="finality">
+      <h2>Finality Model</h2>
+
+      <div class="decision" id="finality-colors">
+        <div class="decision-header">
+          <span class="decision-icon">🚦</span>
+          <span class="decision-title">How do we represent transaction state?</span>
+        </div>
+
+        <p>What states can a transaction be in?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Three-Color Model — Green (finalized), Yellow (pending), Red (corrupted)</div>
+        </div>
+
+        <p><strong>Why:</strong> This exposes finality state to recipients, letting them make informed decisions. A merchant might accept Yellow for a coffee (low risk, high throughput). A car dealer waits for Green. This is how the real world works—credit cards, checks, wire transfers all have different settlement times and risk profiles.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Binary Confirmed/Unconfirmed</span>
+            </div>
+            <div class="alternative-reason">Doesn't distinguish between "waiting for confirmations" and "detected corruption." Red state is important—it tells you to wait for the epoch shuffle rather than waiting forever.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Probabilistic Finality (Bitcoin)</span>
+            </div>
+            <div class="alternative-reason">"6 confirmations" is a heuristic. You're never certain a longer chain doesn't exist. We wanted deterministic finality: once Green, it's Green (barring the Perfect Storm, probability ≤ 10<sup>-13</sup>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision" id="finality-endorsement">
+        <div class="decision-header">
+          <span class="decision-icon">✍️</span>
+          <span class="decision-title">When is a transaction committed?</span>
+        </div>
+
+        <p>At what point is a transaction irreversible?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">User Endorsement — Green isn't committed until sender signs</div>
+        </div>
+
+        <p><strong>Why:</strong> This is the credit card model. If your transaction stalls (stuck in Yellow, network partition), you pay by other means. When the original transaction eventually reaches Green, you <em>decline to endorse</em> it. This prevents double-commitment in edge cases and gives users agency over stuck transactions.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Auto-Commit on Finality</span>
+            </div>
+            <div class="alternative-reason">If Green auto-commits, what happens when a transaction is stuck for days? The sender can't use those funds elsewhere. With endorsement, they can pay another way and decline the stuck transaction later.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Timeout-Based Cancel</span>
+            </div>
+            <div class="alternative-reason">Requires choosing a timeout. Too short and legitimate slow transactions fail. Too long and funds are locked. Endorsement lets the sender decide based on their actual situation.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cryptography -->
+    <section id="crypto">
+      <h2>Cryptography</h2>
+
+      <div class="decision">
+        <div class="decision-header">
+          <span class="decision-icon">🔐</span>
+          <span class="decision-title">Which signature algorithm?</span>
+        </div>
+
+        <p>What cryptographic signatures should Intercloud use?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">SPHINCS+-SHA2-128s only — hash-based, post-quantum</div>
+        </div>
+
+        <p><strong>Why:</strong> SPHINCS+ is based solely on hash function security. No lattice assumptions, no number-theoretic assumptions. If SHA-256 is secure, SPHINCS+ is secure. This is the most conservative choice for long-term quantum resistance.</p>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">⚠️ Why NOT ML-DSA/Dilithium?</div>
+          <p>Lattice-based schemes like ML-DSA (formerly Dilithium) rely on assumptions about the hardness of lattice problems. These are well-studied but not as battle-tested as hash functions. If a polynomial-time lattice algorithm is found, all lattice crypto breaks simultaneously. We chose to avoid this correlated risk.</p>
+        </div>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">ML-DSA / Dilithium (Lattice-based)</span>
+            </div>
+            <div class="alternative-reason">Smaller signatures and faster verification. But lattice assumptions are newer than hash assumptions. A breakthrough in lattice algorithms would break all lattice crypto. We prioritise long-term security over performance.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">ECDSA / Ed25519 (Elliptic Curve)</span>
+            </div>
+            <div class="alternative-reason">Not post-quantum. Shor's algorithm breaks elliptic curve crypto. Funds protected by ECDSA today may be stealable by quantum computers in 10-20 years. We're building infrastructure meant to last decades.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Hybrid (ECDSA + PQ)</span>
+            </div>
+            <div class="alternative-reason">More complex. Two signature algorithms to implement, verify, and audit. The classical component doesn't add security if PQ is sound. We prefer one well-audited algorithm.</div>
+          </div>
+        </div>
+
+        <h4>Tradeoff Acknowledged</h4>
+        <p>SPHINCS+ signatures are larger (~7KB vs ~1KB for Dilithium). Signing is slower. We accept this tradeoff because:</p>
+        <ul>
+          <li>Signatures are created infrequently (transaction initiation)</li>
+          <li>Verification happens more often but is still fast</li>
+          <li>Hash-only privacy means watchers don't process full signatures anyway</li>
+          <li>Long-term security matters more than marginal performance</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Tokenomics -->
+    <section id="tokenomics">
+      <h2>Tokenomics</h2>
+
+      <div class="decision">
+        <div class="decision-header">
+          <span class="decision-icon">💎</span>
+          <span class="decision-title">What currency are fees paid in?</span>
+        </div>
+
+        <p>How should transaction fees be denominated?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Safebux — unified infrastructure token (0.1% anti-spam fee)</div>
+        </div>
+
+        <p><strong>Why:</strong> Intercloud is infrastructure bundled with Safecloud. The fee is not compensation for watchers — it is rate limiting to prevent spam. Watchers don't need separate payment because they're already running Safecloud nodes (Drops, Jets) that earn Safebux for storage. Consensus is a byproduct of that infrastructure.</p>
+
+        <p>Three tokens, three distinct jobs:</p>
+        <ul>
+          <li><strong>Safebux:</strong> Infrastructure payments — storage + consensus fees</li>
+          <li><strong>ITR:</strong> Acquire INTER — the on-ramp to the reserve currency</li>
+          <li><strong>INTER:</strong> SDR-like reserve currency — backs community currencies</li>
+        </ul>
+
+        <p>See <a href="safebux-fees.html">Safebux Fees</a> for full analysis.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">ITR as Fee Currency</span>
+            </div>
+            <div class="alternative-reason">Blurs the boundary between infrastructure (Safebux) and the monetary system (ITR/INTER). ITR's role is acquiring the reserve currency, not paying for infrastructure. Keep them separate.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">INTER (Reserve Currency)</span>
+            </div>
+            <div class="alternative-reason">INTER is designed as an SDR-like reserve that shouldn't be held or accumulated. Using it for infrastructure fees violates its design as a transient settlement medium.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">New Intercloud Token</span>
+            </div>
+            <div class="alternative-reason">Fragments ecosystem across four tokens. Intercloud is infrastructure; infrastructure runs on Safebux. No separate token needed.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">ETH / Stablecoins</span>
+            </div>
+            <div class="alternative-reason">No value capture for the ecosystem. Misses the opportunity to unify infrastructure payments under Safebux.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Economic Design -->
+    <section id="economics">
+      <h2>Economic Design</h2>
+
+      <div class="decision">
+        <div class="decision-header">
+          <span class="decision-icon">💰</span>
+          <span class="decision-title">Who gets paid?</span>
+        </div>
+
+        <p>How should fees be distributed?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">0.1% Safebux anti-spam fee — watchers earn nothing directly</div>
+        </div>
+
+        <p><strong>Why:</strong> The 0.1% fee is rate limiting, not compensation. Watchers don't need payment for Intercloud work because they're already running Safecloud infrastructure (Drops, Jets) that earns Safebux for storage. Consensus is a byproduct of running 24/7 storage nodes.</p>
+
+        <p>This design:</p>
+        <ul>
+          <li>Prevents spam/DoS without paying per-attestation fees</li>
+          <li>Leverages existing Safecloud infrastructure economics</li>
+          <li>Makes Intercloud consensus effectively free — a public service</li>
+        </ul>
+
+        <p>The insight: Bitcoin pays miners specifically to secure the network. Intercloud watchers run nodes for other reasons (Safecloud storage) and watching is a side effect. No separate incentive needed.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-header">
+          <span class="decision-icon">🎲</span>
+          <span class="decision-title">What if transactions conflict?</span>
+        </div>
+
+        <p>When two conflicting transactions are submitted, what happens?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Both fail, both pay fees</div>
+        </div>
+
+        <p><strong>Why:</strong> If conflicting transactions created a "race" where one wins, adversaries would spam conflicts hoping to win one. By failing both, we eliminate the incentive. Fees are still paid, so spam costs real money with zero chance of success.</p>
+
+        <div class="alternatives">
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">First-Seen Wins</span>
+            </div>
+            <div class="alternative-reason">Who is "first"? In a distributed system, different nodes see different orders. This creates race conditions and incentivises network manipulation.</div>
+          </div>
+          <div class="alternative">
+            <div class="alternative-header">
+              <span class="alternative-rejected">✗</span>
+              <span class="alternative-name">Higher-Fee Wins</span>
+            </div>
+            <div class="alternative-reason">Creates fee bidding wars. Attackers with capital can outbid legitimate users. Conflicts become profitable for the network, perversely incentivising their creation.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision">
+        <div class="decision-header">
+          <span class="decision-icon">🪙</span>
+          <span class="decision-title">How should coins be denominated?</span>
+        </div>
+
+        <p>What denominations should coins come in?</p>
+
+        <div class="decision-choice">
+          <div class="decision-choice-label">Our Choice</div>
+          <div class="decision-choice-value">Power-of-2 denominations (1, 2, 4, 8, 16...)</div>
+        </div>
+
+        <p><strong>Why:</strong> Any amount can be represented with at most ⌈log₂(amount)⌉ coins. Making change is local: split a 2<sup>k</sup> coin into two 2<sup>k-1</sup> coins. This is more efficient than decimal (power-of-10) denominations.</p>
+
+        <p>Example: To pay 100 units, you need: 64 + 32 + 4 = 3 coins. With decimal, you'd need: 100 = 1 coin, but paying 99 needs: 50 + 20 + 20 + 5 + 2 + 2 = 6 coins.</p>
+      </div>
+    </section>
+
+    <!-- Comparison with Blockchain -->
+    <section id="comparison">
+      <h2>Intercloud vs. Blockchain</h2>
+
+      <p>The table below summarises how Intercloud differs from traditional blockchain approaches:</p>
+
+      <div class="comparison">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>Bitcoin</th>
+              <th>Ethereum</th>
+              <th>Intercloud</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Consensus</td>
+              <td>PoW (global vote)</td>
+              <td>PoS (global vote)</td>
+              <td class="highlight">Chilling-effect (local)</td>
+            </tr>
+            <tr>
+              <td>Ambiguity</td>
+              <td>Global chains</td>
+              <td>Global chains</td>
+              <td class="highlight">Local per-stream</td>
+            </tr>
+            <tr>
+              <td>Throughput</td>
+              <td>~7 TPS</td>
+              <td>~30 TPS</td>
+              <td class="highlight">O(1) per tx</td>
+            </tr>
+            <tr>
+              <td>Privacy</td>
+              <td>All public</td>
+              <td>All public</td>
+              <td class="highlight">Hash-only</td>
+            </tr>
+            <tr>
+              <td>Finality</td>
+              <td>Probabilistic</td>
+              <td>~15 min</td>
+              <td class="highlight">≤ 1 epoch</td>
+            </tr>
+            <tr>
+              <td>Security scaling</td>
+              <td>Uniform</td>
+              <td>Uniform</td>
+              <td class="highlight">√value</td>
+            </tr>
+            <tr>
+              <td>Validators</td>
+              <td>All see all</td>
+              <td>All see all</td>
+              <td class="highlight">~35 per stream</td>
+            </tr>
+            <tr>
+              <td>Quantum-safe</td>
+              <td>❌</td>
+              <td>❌</td>
+              <td class="highlight">✅ SPHINCS+</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The Ministry of Truth Problem</h3>
+
+      <p>Blockchains implement a <em>Ministry of Truth</em>: a global authority that determines canonical history for all transactions. Every dispute—even a $0.01 disagreement—is resolved by the entire network voting.</p>
+
+      <p>Intercloud implements <em>edge-based truth determination</em>: each participant evaluates evidence locally and makes their own decision. This mirrors how truth works in the real world. You don't convene a global jury for every dispute. You make a judgment call based on available evidence and your risk tolerance.</p>
+
+      <h3>The Perfect Storm</h3>
+
+      <p>For two honest parties to disagree in Intercloud, two unlikely events must coincide:</p>
+      <ol>
+        <li>The random swarm assignment must place >⅔ adversarial nodes on this specific stream</li>
+        <li>The adversary must successfully eclipse both parties from all honest nodes</li>
+      </ol>
+
+      <p>Probability: ≤ e<sup>-30</sup> + (⅓)<sup>75</sup> ≈ 10<sup>-13</sup></p>
+
+      <p>That's one in 10 trillion. For comparison, the odds of being struck by lightning twice are about one in 9 million.</p>
+    </section>
+
+    <section id="further-reading">
+      <h2>Further Reading</h2>
+      <ul>
+        <li><a href="../docs/paper/intercloud-v2.tex">Academic Paper</a> — full formal treatment with LEAN proofs</li>
+        <li><a href="design-decisions.html">Architecture</a> — system components and data flow</li>
+        <li><a href="safebux-fees.html">Safebux Fees</a> — fee structure and Safecloud integration</li>
+        <li><a href="attacks.html">Attack Analysis</a> — systematic security evaluation</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

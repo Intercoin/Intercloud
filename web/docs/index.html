@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intercloud Documentation - Push-based post-blockchain Layer 1 with chilling-effect consensus">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta property="og:title" content="Intercloud Documentation">
+  <meta property="og:description" content="Push-based post-blockchain Layer 1 with chilling-effect consensus">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://intercloud.network/docs/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Intercloud Documentation">
+  <meta name="twitter:description" content="Push-based post-blockchain Layer 1 with chilling-effect consensus">
+  <title>⛅️ Intercloud Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --bg-hover: #22222e;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --sidebar-width: 280px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f0f0f5;
+        --bg-hover: #e8e8f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #555566;
+        --text-muted: #888899;
+        --border: #e0e0e8;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --text-primary: #e8e8ed;
+      --text-secondary: #9898a8;
+      --text-muted: #68687a;
+      --border: #2a2a3a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    .sidebar-header {
+      padding: 0 24px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .logo-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo { font-size: 28px; }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .toc-section {
+      padding: 0 16px;
+      margin-bottom: 20px;
+    }
+
+    .toc-heading {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px;
+      margin-bottom: 4px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 8px 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toc-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .toc-link.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .toc-link.indent {
+      padding-left: 28px;
+      font-size: 13px;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      max-width: 900px;
+      padding: 40px 60px;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 .emoji { font-size: 32px; }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 48px 0 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 32px 0 12px;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+    }
+
+    .card-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    /* Status badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-green { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-yellow { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+    .badge-red { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    /* Callouts */
+    .callout {
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 4px solid;
+    }
+
+    .callout-info {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .callout-warning {
+      background: rgba(234, 179, 8, 0.1);
+      border-color: var(--yellow);
+    }
+
+    .callout-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .breadcrumb a {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--accent);
+    }
+
+    /* Lists */
+    ul, ol {
+      margin: 16px 0;
+      padding-left: 24px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    /* Mobile */
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hamburger {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+        z-index: 100;
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.visible {
+        display: block;
+      }
+
+      .mobile-header {
+        display: flex;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 80px 20px 40px;
+      }
+
+      h1 { font-size: 28px; }
+      h2 { font-size: 20px; }
+    }
+
+    /* Horizontal TOC for mobile */
+    .mobile-toc {
+      display: none;
+      position: sticky;
+      top: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      overflow-x: auto;
+      white-space: nowrap;
+      z-index: 50;
+    }
+
+    .mobile-toc a {
+      display: inline-block;
+      padding: 6px 12px;
+      margin-right: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-radius: 20px;
+      text-decoration: none;
+    }
+
+    .mobile-toc a.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      .mobile-toc {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <a href="index.html" class="logo-link">
+      <span class="logo">⛅️</span>
+      <span class="brand">Intercloud</span>
+    </a>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  </header>
+
+  <div class="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar TOC -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="logo-link">
+        <span class="logo">⛅️</span>
+        <span class="brand">Intercloud Docs</span>
+      </a>
+    </div>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Getting Started</div>
+      <a href="index.html" class="toc-link active">Overview</a>
+      <a href="quickstart.html" class="toc-link">Quickstart</a>
+      <a href="poc.html" class="toc-link">Proof of Concept</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Core Concepts</div>
+      <a href="activities.html" class="toc-link">Activities</a>
+      <a href="waves.html" class="toc-link">Waves</a>
+      <a href="subscriptions.html" class="toc-link">Subscriptions</a>
+      <a href="knowledge-chains.html" class="toc-link">Knowledge Chains</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Design</div>
+      <a href="design-decisions.html" class="toc-link">Design Decisions</a>
+      <a href="design-decisions.html#consensus" class="toc-link indent">Consensus</a>
+      <a href="design-decisions.html#finality" class="toc-link indent">Finality</a>
+      <a href="design-decisions.html#crypto" class="toc-link indent">Cryptography</a>
+      <a href="design-decisions.html#economics" class="toc-link indent">Economics</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Economics</div>
+      <a href="safebux-fees.html" class="toc-link">Safebux Fees</a>
+      <a href="bounties.html" class="toc-link">Bug Bounties</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Console</div>
+      <a href="console.html" class="toc-link">Console Overview</a>
+      <a href="console.html#wallet" class="toc-link indent">Wallet</a>
+      <a href="console.html#watcher" class="toc-link indent">Watcher</a>
+      <a href="console.html#explorer" class="toc-link indent">Explorer</a>
+      <a href="console.html#rails-tab" class="toc-link indent">Rails</a>
+      <a href="console.html#rules-tab" class="toc-link indent">Rules</a>
+      <a href="console.html#swarms" class="toc-link indent">Swarms</a>
+      <a href="console.html#epochs-tab" class="toc-link indent">Epochs</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Integration</div>
+      <a href="wallet-integration.html" class="toc-link">Wallet Integration</a>
+      <a href="api.html" class="toc-link">API Reference</a>
+      <a href="cli.html" class="toc-link">CLI Reference</a>
+    </nav>
+
+    <nav class="toc-section">
+      <div class="toc-heading">Security</div>
+      <a href="attacks.html" class="toc-link">Attack Analysis</a>
+      <a href="bounties.html" class="toc-link">Bug Bounties</a>
+    </nav>
+  </aside>
+
+  <!-- Mobile TOC -->
+  <nav class="mobile-toc">
+    <a href="#overview" class="active">Overview</a>
+    <a href="#what-each-does">Components</a>
+    <a href="#wallet-vs-console">Wallet</a>
+    <a href="#navigation">Navigation</a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="breadcrumb">
+      <a href="../console.html">Console</a>
+      <span>/</span>
+      <span>Documentation</span>
+    </div>
+
+    <h1><span class="emoji">⛅️</span> Intercloud Documentation</h1>
+    <p class="subtitle">Push-based post-blockchain Layer 1 with chilling-effect consensus</p>
+
+    <section id="overview">
+      <h2>What is Intercloud?</h2>
+      <p>Intercloud is a decentralized infrastructure where security follows value automatically. Unlike blockchains that require global consensus on everything, Intercloud uses <strong>chilling-effect consensus</strong>: watchers attest to state hashes under permanent threat of detection, making honest behavior the only rational choice.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">Key Insight</div>
+        <p>Watchers cannot know who is asking or why. Anonymous verification means any query could be a test. The unknowable probability of detection makes lying irrational.</p>
+      </div>
+    </section>
+
+    <section id="what-each-does">
+      <h2>What Each Component Does</h2>
+
+      <div class="card-grid">
+        <a href="activities.html" class="card-link">
+          <div class="card">
+            <div class="card-icon">📦</div>
+            <div class="card-title">InterActivities</div>
+            <div class="card-desc">Isolated state machines with append-only hash chains. Each activity holds value denominated in community coins backed by ❖.</div>
+          </div>
+        </a>
+
+        <a href="design-decisions.html#consensus-swarms" class="card-link">
+          <div class="card">
+            <div class="card-icon">👁️</div>
+            <div class="card-title">Watchers</div>
+            <div class="card-desc">Nodes that stake ❖ to attest to state hashes. Leaders earn rewards; non-leaders earn privilege and lottery position.</div>
+          </div>
+        </a>
+
+        <a href="design-decisions.html#finality" class="card-link">
+          <div class="card">
+            <div class="card-icon">🚦</div>
+            <div class="card-title">Finality (G/Y/R)</div>
+            <div class="card-desc">Two-phase supermajority consensus. Green = finalized. Yellow = pending. Red = swarm compromised, wait for shuffle.</div>
+          </div>
+        </a>
+
+        <a href="console.html#rails-tab" class="card-link">
+          <div class="card">
+            <div class="card-icon">🚂</div>
+            <div class="card-title">Rails</div>
+            <div class="card-desc">Pre-declared subscription relationships with rate limits. Bounded impact analysis before deployment.</div>
+          </div>
+        </a>
+
+        <a href="console.html#rules-tab" class="card-link">
+          <div class="card">
+            <div class="card-icon">📜</div>
+            <div class="card-title">RULES Language</div>
+            <div class="card-desc">SafeScript-compatible expressions for deterministic policy evaluation. No side effects, no I/O.</div>
+          </div>
+        </a>
+
+        <a href="console.html#epochs-tab" class="card-link">
+          <div class="card">
+            <div class="card-icon">⏱️</div>
+            <div class="card-title">Epochs</div>
+            <div class="card-desc">Periodic shuffles break coalitions. VRF-based assignment is deterministic but unpredictable.</div>
+          </div>
+        </a>
+
+        <a href="knowledge-chains.html" class="card-link">
+          <div class="card">
+            <div class="card-icon">🔗</div>
+            <div class="card-title">Knowledge Chains</div>
+            <div class="card-desc">Lamport-clock provenance prevents eclipse attacks. Transitive accountability through signed gossip.</div>
+          </div>
+        </a>
+
+        <a href="poc.html" class="card-link">
+          <div class="card">
+            <div class="card-icon">⚖️</div>
+            <div class="card-title">Proof of Corruption</div>
+            <div class="card-desc">Two conflicting signatures from same watcher = cryptographic proof of Byzantine behavior. Instant slashing.</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="wallet-vs-console">
+      <h2>Intercoin Wallet vs Console Wallet Tab</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>What It Is</th>
+            <th>What It Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><a href="wallet-integration.html">Intercoin Wallet</a></strong></td>
+            <td>Qbix plugin (separate repo)</td>
+            <td>
+              <ul style="margin: 0; padding-left: 16px;">
+                <li>Key management (SPHINCS+-SHA2-128s)</li>
+                <li>Signs transactions & attestations</li>
+                <li>Stores credentials securely</li>
+                <li>OCP-based authorization</li>
+                <li>Multi-device sync</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><strong><a href="console.html#wallet">Console Wallet Tab</a></strong></td>
+            <td>Web UI in Intercloud Console</td>
+            <td>
+              <ul style="margin: 0; padding-left: 16px;">
+                <li>Displays ❖ balance</li>
+                <li>Shows power-of-2 coins held</li>
+                <li>Send/Receive/Swap actions</li>
+                <li>Transaction history (G/Y/R)</li>
+                <li>Endorsement flow</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>The <strong>Wallet Tab</strong> is the <em>view</em> into what the <strong>Intercoin Wallet</strong> <em>manages</em>. The plugin handles cryptography and storage; the console displays status and handles user interaction.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">Code Location</div>
+        <p><strong>Intercoin Wallet</strong>: <code>github.com/intercoin/wallet</code> (Qbix plugin)<br>
+        <strong>Intercloud Console</strong>: <code>github.com/intercoin/intercloud</code> → <code>web/console.html</code></p>
+      </div>
+    </section>
+
+    <section id="navigation">
+      <h2>Console → Docs Navigation</h2>
+
+      <p>Each Console tab links to its relevant documentation section:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Console Tab</th>
+            <th>Shows</th>
+            <th>Docs Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Overview</strong></td>
+            <td>Network health, user summary</td>
+            <td><a href="index.html">Overview</a></td>
+          </tr>
+          <tr>
+            <td><strong>Wallet</strong></td>
+            <td>Balance, coins, transactions</td>
+            <td><a href="console.html#wallet">Console → Wallet</a><br><a href="wallet-integration.html">Intercoin Wallet</a><br><a href="design-decisions.html#economics">Power-of-2 Coins</a></td>
+          </tr>
+          <tr>
+            <td><strong>Watcher</strong></td>
+            <td>Stake, role, earnings</td>
+            <td><a href="design-decisions.html#consensus-swarms">Watchers</a><br><a href="console.html#watcher">Console → Watcher</a></td>
+          </tr>
+          <tr>
+            <td><strong>Explorer</strong></td>
+            <td>Activities, graph, flows</td>
+            <td><a href="activities.html">InterActivities</a><br><a href="subscriptions.html">Subscriptions</a></td>
+          </tr>
+          <tr>
+            <td><strong>Rails</strong></td>
+            <td>Rate limits, capacity</td>
+            <td><a href="console.html#rails-tab">Rails</a><br><a href="waves.html">Waves</a></td>
+          </tr>
+          <tr>
+            <td><strong>RULES</strong></td>
+            <td>Editor, sandbox</td>
+            <td><a href="console.html#rules-tab">RULES Language</a></td>
+          </tr>
+          <tr>
+            <td><strong>Swarms</strong></td>
+            <td>Composition, self-healing</td>
+            <td><a href="design-decisions.html#consensus-swarms">Watchers → Swarms</a><br><a href="poc.html">Proof of Corruption</a></td>
+          </tr>
+          <tr>
+            <td><strong>Epochs</strong></td>
+            <td>Countdown, RANDAO, bounties</td>
+            <td><a href="console.html#epochs-tab">Epochs</a><br><a href="bounties.html">Bounty Lottery</a></td>
+          </tr>
+          <tr>
+            <td><strong>Settings</strong></td>
+            <td>Identity, notifications</td>
+            <td><a href="design-decisions.html#crypto">Cryptography</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="quick-reference">
+      <h2>Quick Reference</h2>
+
+      <h3>Finality States</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Meaning</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-green">🟢 Green</span></td>
+            <td>Supermajority seeing supermajority</td>
+            <td>Endorse to commit</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-yellow">🟡 Yellow</span></td>
+            <td>Attestations accumulating</td>
+            <td>Wait</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-red">🔴 Red</span></td>
+            <td>Swarm compromised</td>
+            <td>Wait for shuffle</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Watcher Roles</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Reward</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Leader</strong></td>
+            <td>None (runs Safecloud)</td>
+            <td>Coordinate swarm consensus</td>
+          </tr>
+          <tr>
+            <td><strong>Non-Leader</strong></td>
+            <td>None (runs Safecloud)</td>
+            <td>Gossip, verify, attest</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Fee Structure</h3>
+      <p>Intercloud uses Safebux for anti-spam rate limiting:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Role</th>
+            <th>Ecosystem</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Safebux</strong></td>
+            <td>Infrastructure payments</td>
+            <td><span class="badge badge-green">Fee currency</span> — 0.1% anti-spam</td>
+          </tr>
+          <tr>
+            <td><strong>ITR</strong></td>
+            <td>Acquire INTER</td>
+            <td>Intercoin monetary system</td>
+          </tr>
+          <tr>
+            <td><strong>INTER (❖)</strong></td>
+            <td>Reserve currency (SDR-like)</td>
+            <td>Backs community currencies</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><strong>Fee:</strong> 0.1% Safebux per transaction (anti-spam). Watchers earn nothing directly — they run Safecloud infrastructure and consensus is a byproduct.</p>
+
+      <h3>Cryptography</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Use</th>
+            <th>Quantum-Safe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SPHINCS+-SHA2-128s</strong></td>
+            <td>Signatures (default)</td>
+            <td>✅ Hash-based</td>
+          </tr>
+          <tr>
+            <td><strong>ES256 (P-256)</strong></td>
+            <td>Signatures (legacy)</td>
+            <td>❌</td>
+          </tr>
+          <tr>
+            <td><strong>SHA-256</strong></td>
+            <td>Hash chains, state hashes</td>
+            <td>✅</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">No ML-DSA/Dilithium</div>
+        <p>Lattice-based schemes are excluded. Only hash-based post-quantum crypto (SPHINCS+) is supported to avoid potential vulnerabilities in lattice assumptions.</p>
+      </div>
+    </section>
+
+    <section id="next-steps">
+      <h2>Next Steps</h2>
+
+      <div class="card-grid">
+        <a href="quickstart.html" class="card-link">
+          <div class="card">
+            <div class="card-icon">🚀</div>
+            <div class="card-title">Quick Start</div>
+            <div class="card-desc">Get running in 5 minutes. Install, create a watcher, make your first attestation.</div>
+          </div>
+        </a>
+
+        <a href="design-decisions.html" class="card-link">
+          <div class="card">
+            <div class="card-icon">🏗️</div>
+            <div class="card-title">Architecture</div>
+            <div class="card-desc">Deep dive into the protocol. How the pieces fit together.</div>
+          </div>
+        </a>
+
+        <a href="api.html" class="card-link">
+          <div class="card">
+            <div class="card-icon">📦</div>
+            <div class="card-title">JavaScript SDK</div>
+            <div class="card-desc">API reference for building on Intercloud.</div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.querySelector('.overlay').classList.toggle('visible');
+    }
+
+    // Scroll spy
+    const tocLinks = document.querySelectorAll('.toc-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (scrollY >= sectionTop) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      document.querySelectorAll('.mobile-toc a').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
