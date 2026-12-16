@@ -130,10 +130,43 @@ export class KnowledgeTracker {
    * Incorporate knowledge from another watcher's answer
    * Theorem: transitiveKnowledge - knowledge propagates through gossip
    * @param {SignedAnswer} answer
-   * @returns {{ accepted: boolean, reason?: string }}
+   * @param {Function} [getPublicKey] - Async function to get a watcher's public key for signature verification
+   * @returns {Promise<{ accepted: boolean, reason?: string }>}
    */
-  incorporateKnowledge(answer) {
+  async incorporateKnowledge(answer, getPublicKey = null) {
     const { watcherId: fromWatcher, activityId, stateHash, knowledgeChain } = answer;
+
+    // Verify the answer's signature if a key resolver is provided
+    if (getPublicKey && answer.signature) {
+      const publicKey = await getPublicKey(fromWatcher);
+      if (!publicKey) {
+        return { accepted: false, reason: 'unknown_signer' };
+      }
+      const content = Hash.canonicalize({
+        watcherId: fromWatcher,
+        activityId,
+        stateHash,
+        sequence: answer.sequence,
+        knowledgeChain: answer.knowledgeChain,
+        timestamp: answer.timestamp
+      });
+      try {
+        const sigBytes = answer.signature.bytes
+          ? new Uint8Array(answer.signature.bytes)
+          : answer.signature;
+        const valid = await Crypto.verify(
+          new TextEncoder().encode(content),
+          sigBytes,
+          publicKey,
+          answer.signature.algorithm || this.format
+        );
+        if (!valid) {
+          return { accepted: false, reason: 'invalid_signature' };
+        }
+      } catch {
+        return { accepted: false, reason: 'signature_verification_failed' };
+      }
+    }
 
     // Sync Lamport clock
     if (knowledgeChain?.lamportTime) {

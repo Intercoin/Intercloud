@@ -1,4 +1,5 @@
 import Intercloud.Basic
+import Intercloud.Economics
 
 def main : IO Unit := do
   IO.println "Intercloud Formal Verification"
@@ -40,4 +41,15 @@ def main : IO Unit := do
   IO.println "    • exactChange: Any amount representable with power-of-2 coins"
   IO.println "    • minSwarmSize: Swarm size ≥ 35 always"
   IO.println ""
-  IO.println "All proofs verified. See Intercloud/Basic.lean"
+  IO.println "  Economics (NEW in 5.4):"
+  IO.println "    • ubiTotalSupplyBounded: Total issuance never exceeds cap"
+  IO.println "    • ubiIssuanceMonotonic: Issuance is monotonically non-decreasing"
+  IO.println "    • bondingCurveNonNeg: Exchange rate is non-negative"
+  IO.println "    • mintPreservesRate: Proportional minting preserves rate"
+  IO.println "    • supermajoritiesOverlap: Strengthened for floor(2n/3)+1"
+  IO.println "    • overlapAtLeastOne: Any two quorums share ≥ 1 member"
+  IO.println "    • implicitStakeGrowth: Longer tenure → higher penalty"
+  IO.println "    • liarListAppendOnly: List of Liars is append-only"
+  IO.println "    • signedReceiptCreatesLiability: Signed gossip = evidence"
+  IO.println ""
+  IO.println "All proofs verified. See Intercloud/Basic.lean and Intercloud/Economics.lean"

@@ -110,13 +110,13 @@ export class FeeManager {
   submit(tx) {
     const { sender, recipient, amount } = tx;
 
-    // Generate transaction ID
+    // Generate transaction ID with cryptographic randomness
+    const entropy = globalThis.crypto.getRandomValues(new Uint8Array(16));
     const id = Hash.hash({
       sender,
       recipient,
       amount,
-      time: Date.now(),
-      random: Math.random()
+      entropy: Array.from(entropy).map(b => b.toString(16).padStart(2, '0')).join('')
     }).slice(0, 24);
 
     // Calculate and collect fee IMMEDIATELY

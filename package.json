@@ -1,6 +1,6 @@
 {
   "name": "@anthropic/intercloud",
-  "version": "0.1.0",
+  "version": "5.4.0",
   "description": "Push-based post-blockchain Layer 1 with chilling-effect consensus",
   "type": "module",
   "main": "src/index.js",
@@ -19,7 +19,16 @@
   },
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch"
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "test:scenarios": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/",
+    "test:consensus": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/consensus/",
+    "test:attacks": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/attacks/",
+    "test:economics": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/economics/",
+    "test:coins": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/coins/",
+    "test:rails": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/rails/",
+    "test:rules": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/rules/",
+    "test:recovery": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/recovery/",
+    "test:swarms": "node --experimental-vm-modules node_modules/jest/bin/jest.js test/scenarios/swarms/"
   },
   "keywords": [
     "blockchain",

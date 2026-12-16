@@ -47,8 +47,11 @@ export class FinalityTracker {
     this.activityId = opts.activityId || null;
     this.headIndex = opts.headIndex || 0;
 
-    // Supermajority threshold: ceil(2n/3)
-    this.supermajorityThreshold = Math.ceil(this.swarmSize * 2 / 3);
+    // Supermajority threshold: floor(2n/3) + 1
+    // CRITICAL: ceil(2n/3) is unsafe when n is divisible by 3 — two non-overlapping
+    // 2/3 sets can both reach threshold, violating BFT safety.
+    // floor(2n/3) + 1 guarantees any two supermajorities overlap.
+    this.supermajorityThreshold = Math.floor(this.swarmSize * 2 / 3) + 1;
 
     // Phase 1: Direct attestations
     // watcherId -> { hash, attestation, timestamp }
@@ -377,6 +380,77 @@ export class FinalityTracker {
     };
   }
 
+  // ────────────────────────────────────────────────────────────────────────────
+  // Persistence — survive restarts without losing equivocation evidence
+  // ────────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Serialize tracker state for durable storage
+   * CRITICAL: Must persist to prevent restart-based equivocation attacks.
+   * An attacker who restarts their node can sign conflicting attestations
+   * undetected if the FinalityTracker is in-memory only.
+   * @returns {Object} Serializable state
+   */
+  serialize() {
+    return {
+      version: 2,
+      swarmSize: this.swarmSize,
+      activityId: this.activityId,
+      headIndex: this.headIndex,
+      supermajorityThreshold: this.supermajorityThreshold,
+      consensusHash: this.consensusHash,
+      pocDetected: this.pocDetected,
+      _colour: this._colour,
+      phase1Attestations: Array.from(this.phase1Attestations.entries()).map(
+        ([id, entry]) => [id, { hash: entry.hash, attestation: entry.attestation, timestamp: entry.timestamp }]
+      ),
+      phase2Confirmations: Array.from(this.phase2Confirmations.entries()).map(
+        ([id, entry]) => [id, { sawWatcherIds: Array.from(entry.sawWatcherIds), hash: entry.hash, timestamp: entry.timestamp }]
+      ),
+      pocProofs: this.pocProofs,
+      ejectedWatchers: Array.from(this.ejectedWatchers)
+    };
+  }
+
+  /**
+   * Restore tracker state from durable storage
+   * @param {Object} data - Serialized state from serialize()
+   * @returns {FinalityTracker}
+   */
+  static deserialize(data) {
+    if (!data || data.version !== 2) {
+      throw new Error('Inter.FinalityTracker: incompatible serialized version');
+    }
+    const tracker = new FinalityTracker({
+      swarmSize: data.swarmSize,
+      activityId: data.activityId,
+      headIndex: data.headIndex
+    });
+    // Restore threshold (don't recalculate — it was already floor(2n/3)+1)
+    tracker.supermajorityThreshold = data.supermajorityThreshold;
+    tracker.consensusHash = data.consensusHash;
+    tracker.pocDetected = data.pocDetected;
+    tracker._colour = data._colour;
+
+    for (const [id, entry] of data.phase1Attestations) {
+      tracker.phase1Attestations.set(id, {
+        hash: entry.hash,
+        attestation: entry.attestation,
+        timestamp: entry.timestamp
+      });
+    }
+    for (const [id, entry] of data.phase2Confirmations) {
+      tracker.phase2Confirmations.set(id, {
+        sawWatcherIds: new Set(entry.sawWatcherIds),
+        hash: entry.hash,
+        timestamp: entry.timestamp
+      });
+    }
+    tracker.pocProofs = data.pocProofs || [];
+    tracker.ejectedWatchers = new Set(data.ejectedWatchers || []);
+    return tracker;
+  }
+
   /**
    * Reset for new index (epoch transition or new transaction)
    * Theorem: epochClearsCorruption - fresh state has no PoC
@@ -399,7 +473,7 @@ export class FinalityTracker {
    */
   epochReset(newSwarmSize) {
     this.swarmSize = newSwarmSize;
-    this.supermajorityThreshold = Math.ceil(newSwarmSize * 2 / 3);
+    this.supermajorityThreshold = Math.floor(newSwarmSize * 2 / 3) + 1;
     this.ejectedWatchers.clear();
     this.reset(0);
   }
