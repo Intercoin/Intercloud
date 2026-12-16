@@ -655,31 +655,6 @@ export class WatcherRegistry {
   }
 
   /**
-   * Handle a confirmed equivocation
-   * @param {EquivocationProof} proof
-   */
-  async handleEquivocation(proof) {
-    // Store proof
-    this.equivocationProofs.set(proof.proofHash, proof);
-
-    // Find and punish the watcher
-    const watcher = this.watchers.get(proof.watcherId);
-    if (watcher && watcher.active) {
-      const forfeited = watcher.forfeitStake();
-
-      // Distribute forfeited stake
-      if (forfeited > 0) {
-        this.distributeForfeiture(forfeited, proof);
-      }
-    }
-
-    // Call hook
-    if (this.onEquivocation) {
-      this.onEquivocation(proof);
-    }
-  }
-
-  /**
    * Distribute forfeited stake to proof submitter and other watchers
    * @param {number} amount
    * @param {EquivocationProof} proof

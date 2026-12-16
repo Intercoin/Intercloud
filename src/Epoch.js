@@ -13,6 +13,7 @@
  *   - Shuffles dissolve coalitions
  */
 
+import { createHmac } from 'crypto';
 import Hash from './Hash.js';
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -73,7 +74,6 @@ export class VRF {
   static computeWithProof(seed, watcherId, purpose = 'swarm', secret = null) {
     if (secret && secret.length === 32) {
       // HMAC-based VRF: output is unpredictable without key
-      const { createHmac } = require('node:crypto');
       const input = Hash.canonicalize({ seed, watcherId, purpose });
       const hmac = createHmac('sha256', secret)
         .update(input)
